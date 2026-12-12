@@ -1,8 +1,20 @@
 import { NextResponse } from 'next/server';
+import { studioAuthError } from '../../../../src/lib/auth';
+import { clean, clientIp, isRateLimited, jsonError, readJson } from '../../../../src/lib/forms';
 
 export async function POST(req) {
+  if (await isRateLimited(`social:${clientIp(req)}`, 30)) return jsonError('Too many requests. Please try again later.', 429);
+  const authError = studioAuthError(req);
+  if (authError) return authError;
+
   try {
-    const { productName, productDesc, fabric, size, tone = 'Wholesome Nursery', customPrompt = '' } = await req.json();
+    const body = (await readJson(req)) || {};
+    const productName = clean(body.productName, 200);
+    const productDesc = clean(body.productDesc, 1000);
+    const fabric = clean(body.fabric, 100);
+    const size = clean(body.size, 60);
+    const tone = clean(body.tone, 60) || 'Wholesome Nursery';
+    const customPrompt = clean(body.customPrompt, 500);
 
     const apiKey = process.env.OPENAI_API_KEY;
 

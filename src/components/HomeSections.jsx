@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Upload, Palette, Ruler, Truck, Check, Flame, Home, Gift, Sparkles, ShoppingBag } from 'lucide-react';
 import { BearCub } from './Brand';
+import SmartImage from './SmartImage';
 import { classifyProduct, getGeneralVariations, isBeddingProduct } from '../lib/variations';
 import { productPath } from '../lib/productUrl';
 
@@ -149,7 +150,7 @@ export function FeaturedReadyMadeSection({ products = [], onAddToCart, onSelectD
             return (
               <article key={product.id} className="product-card">
                 <a href={href} className="product-card__img" style={{ display: 'block' }} aria-label={product.name}>
-                  <img src={product.previewUrl || '/images/hero-doona.webp'} alt={product.name} loading="lazy" />
+                  <SmartImage src={product.previewUrl || '/images/hero-doona.webp'} alt={product.name} width={384} height={384} />
                   <span style={{
                     position: 'absolute',
                     top: '14px',
@@ -217,7 +218,7 @@ export function AboutSplit({ scrollToCustomizer, onSelectDepartment }) {
           <div style={{ position: 'absolute', inset: '0 6% 0 0', background: 'var(--peach)', borderRadius: 'var(--blob)' }} />
           <span className="blob-outline" style={{ inset: '6px 3% 6px -3%' }} />
           <div className="blob-frame" style={{ position: 'relative', aspectRatio: '1 / 1', maxWidth: '520px' }}>
-            <img src={ABOUT_IMAGE} alt="Personalised doona cover set printed with the name Sofia" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <SmartImage src={ABOUT_IMAGE} alt="Personalised doona cover set printed with the name Sofia" width={1200} height={1200} sizes="(max-width: 600px) 100vw, 520px" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
         </div>
 
@@ -324,7 +325,7 @@ export function QualityBand() {
         <div style={{ position: 'relative', padding: '16px', color: 'rgba(255,255,255,0.4)' }}>
           <span className="blob-outline" style={{ inset: 0 }} />
           <div className="blob-frame" style={{ aspectRatio: '1 / 1' }}>
-            <img src={QUALITY_IMAGE} alt="Close-up of Cozy Cubs Australia home and bedding collection" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <SmartImage src={QUALITY_IMAGE} alt="Close-up of Cozy Cubs Australia home and bedding collection" width={1200} height={1200} sizes="(max-width: 700px) 100vw, 50vw" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
         </div>
 

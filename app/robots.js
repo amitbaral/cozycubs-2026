@@ -1,3 +1,5 @@
+import { SITE_URL } from '../src/lib/site';
+
 export default function robots() {
   return {
     rules: {
@@ -5,6 +7,6 @@ export default function robots() {
       allow: '/',
       disallow: ['/api/'],
     },
-    sitemap: 'https://cozycubs.au/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

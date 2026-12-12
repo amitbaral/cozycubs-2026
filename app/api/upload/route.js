@@ -13,7 +13,7 @@ export async function POST(request) {
   const body = await readJson(request);
   if (!body) return jsonError('Invalid request body.');
 
-  if (body.type === 'blob.generate-client-token' && isRateLimited(`upload:${clientIp(request)}`, 20, 60 * 60 * 1000)) {
+  if (body.type === 'blob.generate-client-token' && await isRateLimited(`upload:${clientIp(request)}`, 20, 60 * 60 * 1000)) {
     return jsonError('Too many uploads. Please try again later.', 429);
   }
 

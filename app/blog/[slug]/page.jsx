@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 import SiteShell from '../../../src/components/SiteShell';
+import SmartImage from '../../../src/components/SmartImage';
 import { getBlogIndex, getBlogPost } from '../../../src/lib/blogStore';
-
-const SITE = 'https://cozycubs.au';
+import { SITE_URL } from '../../../src/lib/site';
 
 export const revalidate = 86400;
 
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const post = await getBlogPost(slug);
   if (!post) return {};
-  const url = `${SITE}/blog/${post.slug}`;
+  const url = `${SITE_URL}/blog/${post.slug}`;
   return {
     title: post.title,
     description: post.metaDescription || post.excerpt,
@@ -40,7 +40,7 @@ export default async function GeneratedBlogPostPage({ params }) {
   const post = await getBlogPost(slug);
   if (!post) notFound();
 
-  const url = `${SITE}/blog/${post.slug}`;
+  const url = `${SITE_URL}/blog/${post.slug}`;
   const schemas = [
     {
       '@context': 'https://schema.org',
@@ -48,19 +48,19 @@ export default async function GeneratedBlogPostPage({ params }) {
       headline: post.title,
       description: post.metaDescription || post.excerpt,
       url,
-      image: post.image || `${SITE}/images/hero-doona.webp`,
+      image: post.image || `${SITE_URL}/images/hero-doona.webp`,
       datePublished: post.datePublished,
       dateModified: post.datePublished,
       author: { '@type': 'Organization', name: post.author },
-      publisher: { '@type': 'Organization', name: 'Cozy Cubs Australia', logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } },
+      publisher: { '@type': 'Organization', name: 'Cozy Cubs Australia', logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` } },
       mainEntityOfPage: url
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
-        { '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE}/blog` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE_URL}/blog` },
         { '@type': 'ListItem', position: 3, name: post.title, item: url }
       ]
     },
@@ -93,9 +93,14 @@ export default async function GeneratedBlogPostPage({ params }) {
             </p>
 
             {post.image && (
-              <img
+              <SmartImage
                 src={post.image}
                 alt={post.product?.name || post.title}
+                width={1200}
+                height={675}
+                sizes="(max-width: 900px) 100vw, 860px"
+                loading="eager"
+                fetchPriority="high"
                 style={{ width: '100%', borderRadius: '20px', marginBottom: '28px', aspectRatio: '16 / 9', objectFit: 'cover' }}
               />
             )}
@@ -114,13 +119,13 @@ export default async function GeneratedBlogPostPage({ params }) {
             {post.product && (
               <div className="glass-card" style={{ display: 'flex', gap: '18px', alignItems: 'center', background: '#FFFFFF', borderRadius: '20px', padding: '18px', margin: '36px 0', flexWrap: 'wrap' }}>
                 {post.product.image && (
-                  <img src={post.product.image} alt={post.product.name} style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '14px' }} />
+                  <SmartImage src={post.product.image} alt={post.product.name} width={120} height={120} style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '14px' }} />
                 )}
                 <div style={{ flex: 1, minWidth: '200px' }}>
                   <p style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>Featured design</p>
                   <h2 style={{ fontSize: '1.2rem', marginBottom: '10px' }}>{post.product.name}</h2>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                    <a href={post.product.url.replace(SITE, '')} className="btn-accent" style={{ textDecoration: 'none' }}>View this design</a>
+                    <a href={post.product.url.replace(/^https?:\/\/[^/]+/, '')} className="btn-accent" style={{ textDecoration: 'none' }}>View this design</a>
                     <a href={`/customize?product=${encodeURIComponent(post.product.id)}`} className="btn-outline" style={{ textDecoration: 'none' }}>Personalise it</a>
                   </div>
                 </div>

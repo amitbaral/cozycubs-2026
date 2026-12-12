@@ -1,15 +1,16 @@
-import TermsClient from './TermsClient';
+import TermsContent from './TermsContent';
+import { SITE_URL } from '../../src/lib/site';
 
 export const metadata = {
   title: 'Terms & Conditions',
   description: 'Cozy Cubs Australia terms and conditions: custom made-to-order bedding policies, copyright guidelines, and Australian Consumer Law guarantees.',
   alternates: {
-    canonical: 'https://cozycubs.au/terms',
+    canonical: `${SITE_URL}/terms`,
   },
   openGraph: {
     title: 'Terms & Conditions | Cozy Cubs Australia',
     description: 'Terms of Service for Cozy Cubs custom bedding studio.',
-    url: 'https://cozycubs.au/terms',
+    url: `${SITE_URL}/terms`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -23,13 +24,13 @@ export default function TermsPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Terms & Conditions',
-        item: 'https://cozycubs.au/terms',
+        item: `${SITE_URL}/terms`,
       },
     ],
   };
@@ -40,7 +41,7 @@ export default function TermsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <TermsClient />
+      <TermsContent />
     </>
   );
 }

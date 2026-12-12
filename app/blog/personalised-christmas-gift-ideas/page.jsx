@@ -1,8 +1,9 @@
 import SiteShell from '../../../src/components/SiteShell';
+import SmartImage from '../../../src/components/SmartImage';
+import { SITE_URL } from '../../../src/lib/site';
 
-const SITE = 'https://cozycubs.au';
 const SLUG = 'personalised-christmas-gift-ideas';
-const URL = `${SITE}/blog/${SLUG}`;
+const URL = `${SITE_URL}/blog/${SLUG}`;
 const TITLE = 'Personalised Christmas Gift Ideas for Kids: Custom Doona Covers';
 const DESCRIPTION = 'Looking for a personalised Christmas gift in Australia? Ideas for name, photo and kids\u2019 artwork doona covers, plus when to order so it arrives before Christmas.';
 
@@ -53,19 +54,19 @@ export default function ChristmasGiftGuidePage() {
     headline: TITLE,
     description: DESCRIPTION,
     url: URL,
-    image: `${SITE}/images/hero-doona.webp`,
+    image: `${SITE_URL}/images/hero-doona.webp`,
     datePublished: '2026-10-21',
     dateModified: '2026-10-21',
     author: { '@type': 'Organization', name: 'Cozy Cubs Australia' },
-    publisher: { '@type': 'Organization', name: 'Cozy Cubs Australia', logo: { '@type': 'ImageObject', url: `${SITE}/logo.png` } }
+    publisher: { '@type': 'Organization', name: 'Cozy Cubs Australia', logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` } }
   };
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
-      { '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE}/blog` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE_URL}/blog` },
       { '@type': 'ListItem', position: 3, name: 'Personalised Christmas Gift Ideas', item: URL }
     ]
   };
@@ -86,9 +87,14 @@ export default function ChristmasGiftGuidePage() {
             <h1 className="section-title" style={{ marginBottom: '12px' }}>{TITLE}</h1>
             <p style={{ fontSize: '0.88rem', marginBottom: '24px' }}>Gift Guides · 4 min read</p>
 
-            <img
+            <SmartImage
               src="/images/hero-doona.webp"
               alt="Custom printed doona cover set on a bed"
+              width={1200}
+              height={675}
+              sizes="(max-width: 900px) 100vw, 860px"
+              loading="eager"
+              fetchPriority="high"
               style={{ width: '100%', borderRadius: '20px', marginBottom: '28px', aspectRatio: '16 / 9', objectFit: 'cover' }}
             />
 

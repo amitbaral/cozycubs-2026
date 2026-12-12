@@ -8,8 +8,10 @@ import SizeFabricGuideModal from '../../../src/components/SizeFabricGuideModal';
 import AnnouncementBar from '../../../src/components/AnnouncementBar';
 import { classifyProduct, getGeneralVariations, getVariationOptions, isBeddingProduct } from '../../../src/lib/variations';
 import ProductCardGrid from '../../../src/components/ProductCardGrid';
+import SmartImage from '../../../src/components/SmartImage';
 import { Sparkles, RefreshCw, ShoppingBag, Truck, ShieldCheck, Check } from 'lucide-react';
 import { useCart } from '../../../src/lib/cartStore';
+import { trackEvent } from '../../../src/lib/analytics';
 
 const BOILERPLATE_LINE = /^(specifications|company overview|place of origin|brand name:\s*oem|custom software|after sale service|q:\s|a:\s|welcome oem|within 3 days for stocked)/i;
 
@@ -84,6 +86,18 @@ export default function ProductClient({ id, initialProduct = null, related = [],
       isMounted = false;
     };
   }, [id, initialProduct]);
+
+  const productId = product?.id;
+  const productName = product?.name;
+  const productPrice = product?.minPriceAUD ?? undefined;
+  useEffect(() => {
+    if (!productId) return;
+    trackEvent('view_item', {
+      currency: 'AUD',
+      value: productPrice,
+      items: [{ item_id: productId, item_name: productName, price: productPrice }]
+    });
+  }, [productId, productName, productPrice]);
 
   const bedding = isBeddingProduct(product);
   const info = classifyProduct(product);
@@ -199,9 +213,14 @@ export default function ProductClient({ id, initialProduct = null, related = [],
                   marginBottom: '16px',
                   border: '1px solid var(--line)'
                 }}>
-                  <img
+                  <SmartImage
                     src={product.imageUrls?.[activeImage] || product.previewUrl || '/images/custom-doona-kpop.webp'}
                     alt={product.name}
+                    width={1000}
+                    height={1000}
+                    sizes="(max-width: 800px) 100vw, 50vw"
+                    loading="eager"
+                    fetchPriority="high"
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
@@ -215,7 +234,7 @@ export default function ProductClient({ id, initialProduct = null, related = [],
                         aria-label={`View image ${idx + 1} of ${product.name}`}
                         className={`pattern-tile${activeImage === idx ? ' is-active' : ''}`}
                       >
-                        <img src={src} alt="" loading="lazy" />
+                        <SmartImage src={src} alt="" width={120} height={120} />
                       </button>
                     ))}
                   </div>

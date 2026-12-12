@@ -1,6 +1,7 @@
 import CollectionsClient from './CollectionsClient';
 import { getFirstProductPage } from '../../src/lib/catalog';
 import { productPath } from '../../src/lib/productUrl';
+import { SITE_URL } from '../../src/lib/site';
 
 export const revalidate = 1800;
 
@@ -8,12 +9,12 @@ export const metadata = {
   title: 'Shop All Collections – Trending Finds, Home & Decor, Gifts & Custom Bedding',
   description: 'Explore Cozy Cubs Australia: trending TikTok finds, kitchen & home storage, personalised gifts, and 470+ custom Australian doona cover designs.',
   alternates: {
-    canonical: 'https://cozycubs.au/collections',
+    canonical: `${SITE_URL}/collections`,
   },
   openGraph: {
     title: 'Shop All Collections | Cozy Cubs Australia',
     description: 'Trending finds, home & kitchen essentials, personalised gifts, and custom Australian bedding sets.',
-    url: 'https://cozycubs.au/collections',
+    url: `${SITE_URL}/collections`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -39,13 +40,13 @@ export default async function CollectionsPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Collections',
-        item: 'https://cozycubs.au/collections',
+        item: `${SITE_URL}/collections`,
       },
     ],
   };
@@ -55,13 +56,13 @@ export default async function CollectionsPage() {
     '@type': 'CollectionPage',
     name: 'Doona Cover Designs & Collections',
     description: 'Personalisable doona cover and quilt cover designs by Cozy Cubs, in standard Australian bed sizes.',
-    url: 'https://cozycubs.au/collections',
+    url: `${SITE_URL}/collections`,
     mainEntity: initialPage ? {
       '@type': 'ItemList',
       itemListElement: initialPage.products.slice(0, 30).map((p, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
-        url: `https://cozycubs.au${productPath(p)}`,
+        url: `${SITE_URL}${productPath(p)}`,
         name: p.name
       }))
     } : undefined

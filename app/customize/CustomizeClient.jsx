@@ -6,14 +6,12 @@ import BedCustomizer from '../../src/components/BedCustomizer';
 import Footer from '../../src/components/Footer';
 import CartDrawer from '../../src/components/CartDrawer';
 import SizeFabricGuideModal from '../../src/components/SizeFabricGuideModal';
-import SquarePaymentModal from '../../src/components/SquarePaymentModal';
 import AnnouncementBar from '../../src/components/AnnouncementBar';
 import { useCart } from '../../src/lib/cartStore';
 
 export default function CustomizeClient() {
   const { cartItems, cartCount, cartTotal, isCartOpen, addItem, removeItem, clearCart, openCart, closeCart } = useCart();
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [presetPattern, setPresetPattern] = useState(null);
   const [presetSize, setPresetSize] = useState(null);
   const [presetFabric, setPresetFabric] = useState(null);
@@ -95,27 +93,11 @@ export default function CustomizeClient() {
         cartItems={cartItems}
         onClearCart={clearCart}
         onRemoveItem={removeItem}
-        onCheckout={() => {
-          closeCart();
-          setPaymentModalOpen(true);
-        }}
       />
 
       <SizeFabricGuideModal
         isOpen={sizeGuideOpen}
         onClose={() => setSizeGuideOpen(false)}
-      />
-
-      <SquarePaymentModal
-        isOpen={paymentModalOpen}
-        onClose={() => setPaymentModalOpen(false)}
-        cartItems={cartItems}
-        totalAmount={cartTotal}
-        onPaymentSuccess={() => {
-          setCartItems([]);
-          setPaymentModalOpen(false);
-          alert('Thank you for your order! Your custom Cozy Cubs Australian bedding is being printed.');
-        }}
       />
     </div>
   );

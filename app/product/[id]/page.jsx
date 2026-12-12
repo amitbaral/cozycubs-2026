@@ -6,8 +6,7 @@ import { primaryCategory, productsInCategory } from '../../../src/data/categorie
 import { isBeddingProduct, parseVariation } from '../../../src/lib/variations';
 import { AU_BED_SIZES, FABRIC_OPTIONS } from '../../../src/data/sampleData';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../../../src/lib/pricing';
-
-const SITE = 'https://cozycubs.au';
+import { SITE_URL } from '../../../src/lib/site';
 
 // Square descriptions repeat the product name on the first line and use emoji headings.
 function plainDescription(product) {
@@ -44,7 +43,7 @@ async function loadProduct(params) {
 
 export async function generateMetadata({ params }) {
   const { product } = await loadProduct(params);
-  const url = `${SITE}${productPath(product)}`;
+  const url = `${SITE_URL}${productPath(product)}`;
   const description = metaDescription(product);
   const images = product.imageUrls.slice(0, 4).map((src) => ({ url: src, alt: product.name }));
 
@@ -110,7 +109,7 @@ export default async function ProductPage({ params }) {
   const path = productPath(product);
   if (decodeURIComponent(param) !== path.slice('/product/'.length)) permanentRedirect(path);
 
-  const url = `${SITE}${path}`;
+  const url = `${SITE_URL}${path}`;
   const category = primaryCategory(product);
   const related = await relatedProducts(product, category);
   const offers = product.variations.filter((v) => typeof v.priceAUD === 'number').map((v) => offerFor(product, v, url));
@@ -135,10 +134,10 @@ export default async function ProductPage({ params }) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
       category
-        ? { '@type': 'ListItem', position: 2, name: category.name, item: `${SITE}/collections/${category.slug}` }
-        : { '@type': 'ListItem', position: 2, name: 'Collections', item: `${SITE}/collections` },
+        ? { '@type': 'ListItem', position: 2, name: category.name, item: `${SITE_URL}/collections/${category.slug}` }
+        : { '@type': 'ListItem', position: 2, name: 'Collections', item: `${SITE_URL}/collections` },
       { '@type': 'ListItem', position: 3, name: product.name, item: url }
     ]
   };

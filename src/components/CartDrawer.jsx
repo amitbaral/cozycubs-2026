@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { X, Trash2, ShoppingBag, Truck, ShieldCheck, ArrowRight, Sparkles, Check } from 'lucide-react';
 import SquarePaymentModal from './SquarePaymentModal';
+import SmartImage from './SmartImage';
+import { toAnalyticsItem, trackEvent } from '../lib/analytics';
 import { calculateTotals, formatMoney, getDiscountLabel, FREE_SHIPPING_THRESHOLD } from '../lib/pricing';
 
 export default function CartDrawer({ isOpen, onClose, cartItems, onRemoveItem, onClearCart }) {
@@ -56,6 +58,12 @@ export default function CartDrawer({ isOpen, onClose, cartItems, onRemoveItem, o
   };
 
   const handleOpenSquareCheckout = () => {
+    trackEvent('begin_checkout', {
+      currency: 'AUD',
+      value: finalTotal,
+      coupon: appliedDiscount?.code,
+      items: cartItems.map(toAnalyticsItem)
+    });
     setIsSquareModalOpen(true);
   };
 
@@ -153,9 +161,11 @@ export default function CartDrawer({ isOpen, onClose, cartItems, onRemoveItem, o
                       background: 'var(--lilac)'
                     }}
                   >
-                    <img
+                    <SmartImage
                       src={item.patternImage || '/images/hero-doona.webp'}
                       alt={item.patternName}
+                      width={74}
+                      height={74}
                       style={{ width: '74px', height: '74px', borderRadius: '10px', objectFit: 'cover' }}
                     />
 

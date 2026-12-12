@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { RefreshCw, Search, ArrowRight, ShoppingBag, Flame, Home, Gift, BedDouble, LayoutGrid } from 'lucide-react';
 import { BearCub } from './Brand';
+import SmartImage from './SmartImage';
 import { useSquareProducts, useInfiniteScroll } from '../lib/useSquareProducts';
 import { productPath } from '../lib/productUrl';
 import { CATEGORIES } from '../data/categories';
@@ -267,7 +268,7 @@ export default function Catalog({
                 return (
                   <article key={product.id} className="product-card">
                     <a href={href} className="product-card__img" aria-label={`View details for ${product.name}`} style={{ display: 'block' }}>
-                      <img src={displayImage} alt={product.name} loading="lazy" />
+                      <SmartImage src={displayImage} alt={product.name} width={384} height={384} />
                       <span style={{
                         position: 'absolute',
                         top: '14px',

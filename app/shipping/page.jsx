@@ -1,15 +1,16 @@
-import ShippingClient from './ShippingClient';
+import ShippingContent from './ShippingContent';
+import { SITE_URL } from '../../src/lib/site';
 
 export const metadata = {
   title: 'Shipping & Delivery Times',
   description: 'Cozy Cubs Australia shipping: custom bedding made to order and delivered in 3–4 weeks, free tracked shipping on orders over $120 Australia-wide.',
   alternates: {
-    canonical: 'https://cozycubs.au/shipping',
+    canonical: `${SITE_URL}/shipping`,
   },
   openGraph: {
     title: 'Shipping Policy & Delivery | Cozy Cubs Australia',
     description: 'Made-to-order timelines, shipping rates and order tracking.',
-    url: 'https://cozycubs.au/shipping',
+    url: `${SITE_URL}/shipping`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -23,13 +24,13 @@ export default function ShippingPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Shipping Policy',
-        item: 'https://cozycubs.au/shipping',
+        item: `${SITE_URL}/shipping`,
       },
     ],
   };
@@ -40,7 +41,7 @@ export default function ShippingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <ShippingClient />
+      <ShippingContent />
     </>
   );
 }

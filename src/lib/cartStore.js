@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { toAnalyticsItem, trackEvent } from './analytics';
 
 const STORAGE_KEY = 'cozycubs_cart_v1';
 
@@ -61,6 +62,7 @@ export function addCartItem(item, { openDrawer = true } = {}) {
   if (openDrawer) state.isOpen = true;
   saveToStorage();
   emit();
+  trackEvent('add_to_cart', { currency: 'AUD', value: Number(entry.price) || 0, items: [toAnalyticsItem(entry)] });
 }
 
 export function removeCartItem(itemId) {

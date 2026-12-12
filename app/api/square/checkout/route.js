@@ -5,9 +5,11 @@ import { parseVariation } from '../../../../src/lib/variations';
 import { AU_BED_SIZES, FABRIC_OPTIONS } from '../../../../src/data/sampleData';
 import { getSquareClient, getLocationId, findOrCreateCustomer, findDiscountByCode } from '../../../../src/lib/square';
 import { sendEmail, orderCustomerEmail, orderBusinessEmail, orderProductionEmail, BUSINESS_EMAIL, PRODUCTION_EMAIL } from '../../../../src/lib/email';
-import { clean, jsonError, readJson, EMAIL_PATTERN } from '../../../../src/lib/forms';
+import { clean, clientIp, isRateLimited, jsonError, readJson, EMAIL_PATTERN } from '../../../../src/lib/forms';
 
 const MAX_ITEMS = 20;
+// Generous for a shopper retrying a declined card, tight enough to stall card-testing scripts.
+const MAX_ATTEMPTS = 10;
 
 function toCents(amountAUD) {
   return BigInt(Math.round(amountAUD * 100));
@@ -42,6 +44,10 @@ export async function POST(request) {
 
   const body = await readJson(request);
   if (!body) return jsonError('Invalid request body.');
+
+  if (await isRateLimited(`checkout:${clientIp(request)}`, MAX_ATTEMPTS)) {
+    return jsonError('Too many payment attempts. You have not been charged. Please wait a few minutes and try again.', 429);
+  }
 
   const { sourceId, verificationToken, idempotencyKey, items, customer = {}, promoCode } = body;
 

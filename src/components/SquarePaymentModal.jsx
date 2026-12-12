@@ -5,6 +5,7 @@ import { X, CreditCard, CheckCircle2, ArrowRight, Truck, RefreshCw, AlertCircle 
 import confetti from 'canvas-confetti';
 import { fetchSquareConfig, processSquareCheckout } from '../services/squareService';
 import { calculateTotals, formatMoney } from '../lib/pricing';
+import { toAnalyticsItem, trackEvent } from '../lib/analytics';
 
 const SQUARE_SDK_URLS = {
   production: 'https://web.squarecdn.com/v1/square.js',
@@ -159,6 +160,14 @@ export default function SquarePaymentModal({ isOpen, onClose, cartItems = [], di
       setCustomer(EMPTY_CUSTOMER);
       onClearCart?.();
       onPaymentSuccess?.(result);
+      trackEvent('purchase', {
+        transaction_id: result.orderId,
+        currency: 'AUD',
+        value: result.amount ?? totals.total,
+        shipping: totals.shippingCost,
+        coupon: totals.discountCode || undefined,
+        items: cartItems.map(toAnalyticsItem)
+      });
       confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
     } catch (err) {
       if (err.retryable && tokenResult?.status === 'OK') {

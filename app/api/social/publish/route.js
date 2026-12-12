@@ -1,141 +1,84 @@
 import { NextResponse } from 'next/server';
+import { studioAuthError } from '../../../../src/lib/auth';
+import { clean, clientIp, isRateLimited, jsonError, readJson } from '../../../../src/lib/forms';
+import { SITE_URL } from '../../../../src/lib/site';
 
-export async function POST(req) {
+const GRAPH = 'https://graph.facebook.com/v19.0';
+const PLATFORMS = ['facebook', 'instagram'];
+
+async function graphPost(path, params) {
+  const res = await fetch(`${GRAPH}/${path}`, { method: 'POST', body: new URLSearchParams(params) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error || !data.id) {
+    throw new Error(data.error?.message || `Meta returned HTTP ${res.status}`);
+  }
+  return data;
+}
+
+async function publishToInstagram({ accountId, token, imageUrl, text }) {
+  const container = await graphPost(`${accountId}/media`, { image_url: imageUrl, caption: text, access_token: token });
+  const published = await graphPost(`${accountId}/media_publish`, { creation_id: container.id, access_token: token });
+
+  // The post is live at this point, so a failed permalink lookup must not turn it into an error.
+  const permalink = await fetch(`${GRAPH}/${published.id}?fields=permalink&access_token=${encodeURIComponent(token)}`)
+    .then((res) => res.json())
+    .then((data) => data.permalink)
+    .catch(() => null);
+  return { postId: published.id, postUrl: permalink || 'https://www.instagram.com/ocozycubso' };
+}
+
+async function publishToFacebook({ pageId, token, imageUrl, text }) {
+  const post = await graphPost(`${pageId}/feed`, { message: text, link: imageUrl, access_token: token });
+  const [page, story] = post.id.split('_');
+  return { postId: post.id, postUrl: story ? `https://www.facebook.com/${page}/posts/${story}` : `https://www.facebook.com/${post.id}` };
+}
+
+export async function POST(request) {
+  if (await isRateLimited(`social:${clientIp(request)}`, 30)) return jsonError('Too many requests. Please try again later.', 429);
+  const authError = studioAuthError(request);
+  if (authError) return authError;
+
+  const body = await readJson(request);
+  if (!body) return jsonError('Invalid request body.');
+
+  const platform = PLATFORMS.includes(body.platform) ? body.platform : 'facebook';
+  const caption = clean(body.caption, 5000);
+  if (!caption) return jsonError('Write a caption before publishing.');
+  const hashtags = (Array.isArray(body.hashtags) ? body.hashtags : [body.hashtags])
+    .map((tag) => clean(tag, 100))
+    .filter(Boolean)
+    .join(' ');
+  const text = hashtags ? `${caption}\n\n${hashtags}` : caption;
+
+  // Meta downloads the image itself, so an uploaded preview (a data: URL) can't be published.
+  let imageUrl = `${SITE_URL}/og-image.jpg`;
+  if (body.imageUrl) {
+    if (typeof body.imageUrl !== 'string' || !/^https:\/\/[^\s]+$/.test(body.imageUrl) || body.imageUrl.length > 2000) {
+      return jsonError('Uploaded images can\u2019t be published directly because Meta needs a public image link. Pick a catalog product image instead.');
+    }
+    imageUrl = body.imageUrl;
+  }
+
+  const token = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
+  if (!token) return jsonError('Publishing is not set up: FACEBOOK_PAGE_ACCESS_TOKEN is missing.', 503);
+  const accountId = process.env.INSTAGRAM_ACCOUNT_ID;
+  if (platform === 'instagram' && !accountId) {
+    return jsonError('Instagram publishing is not set up: INSTAGRAM_ACCOUNT_ID is missing.', 503);
+  }
+
   try {
-    const { platform = 'facebook', caption, hashtags = [], imageUrl: rawImageUrl } = await req.json();
-
-    const fbAppId = process.env.FACEBOOK_APP_ID;
-    const fbAppSecret = process.env.FACEBOOK_APP_SECRET;
-    const pageId = process.env.FACEBOOK_PAGE_ID || 'cozycubsau';
-    const igAccountId = process.env.INSTAGRAM_ACCOUNT_ID || process.env.FACEBOOK_PAGE_ID || 'cozycubsau';
-
-    // Convert base64 data URLs to public HTTPS URLs for Meta API compliance
-    let validPublicImageUrl = 'https://cozycubs.au/og-image.jpg';
-    if (rawImageUrl && rawImageUrl.startsWith('http')) {
-      validPublicImageUrl = rawImageUrl;
-    }
-
-    const fullPostText = `${caption}\n\n${Array.isArray(hashtags) ? hashtags.join(' ') : hashtags}`;
-
-    // 1. Fetch Dynamic App Access Token via OAuth API (client_credentials)
-    let appAccessToken = null;
-    if (fbAppId && fbAppSecret) {
-      try {
-        const oauthRes = await fetch(`https://graph.facebook.com/oauth/access_token?client_id=${fbAppId}&client_secret=${fbAppSecret}&grant_type=client_credentials`);
-        if (oauthRes.ok) {
-          const oauthData = await oauthRes.json();
-          appAccessToken = oauthData.access_token;
-        }
-      } catch (oauthErr) {
-        console.warn('Meta OAuth Exchange notice:', oauthErr.message);
-      }
-    }
-
-    const activeAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN || appAccessToken;
-
-    // 2. Attempt Live Meta Publishing if token is available
-    if (activeAccessToken) {
-      try {
-        if (platform === 'instagram') {
-          // Instagram 2-Step Container & Publish
-          const containerRes = await fetch(`https://graph.facebook.com/v19.0/${igAccountId}/media`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              image_url: validPublicImageUrl,
-              caption: fullPostText,
-              access_token: activeAccessToken,
-            }),
-          });
-
-          const containerData = await containerRes.json();
-
-          if (containerRes.ok && containerData.id) {
-            const publishRes = await fetch(`https://graph.facebook.com/v19.0/${igAccountId}/media_publish`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                creation_id: containerData.id,
-                access_token: activeAccessToken,
-              }),
-            });
-
-            const publishData = await publishRes.json();
-
-            if (publishRes.ok && publishData.id) {
-              const permalinkRes = await fetch(`https://graph.facebook.com/v19.0/${publishData.id}?fields=permalink&access_token=${activeAccessToken}`);
-              const permalinkData = await permalinkRes.json();
-              const livePostUrl = permalinkData.permalink || `https://www.instagram.com/p/${publishData.id}`;
-
-              return NextResponse.json({
-                success: true,
-                simulated: false,
-                postId: publishData.id,
-                postUrl: livePostUrl,
-                platform: 'instagram',
-                message: '🎉 Published LIVE to Instagram!',
-              });
-            }
-          }
-        } else {
-          // Facebook Feed Post
-          const params = new URLSearchParams({
-            message: fullPostText,
-            link: validPublicImageUrl,
-            access_token: activeAccessToken,
-          });
-
-          const fbRes = await fetch(`https://graph.facebook.com/v19.0/${pageId}/feed`, {
-            method: 'POST',
-            body: params,
-          });
-
-          const fbData = await fbRes.json();
-
-          if (fbRes.ok && fbData.id) {
-            const parts = fbData.id.split('_');
-            const livePostUrl = parts.length > 1 
-              ? `https://www.facebook.com/${parts[0]}/posts/${parts[1]}`
-              : `https://www.facebook.com/${fbData.id}`;
-
-            return NextResponse.json({
-              success: true,
-              simulated: false,
-              postId: fbData.id,
-              postUrl: livePostUrl,
-              platform: 'facebook',
-              message: '🎉 Published LIVE to Facebook Page!',
-            });
-          }
-        }
-      } catch (graphErr) {
-        console.warn('Meta API posting execution:', graphErr.message);
-      }
-    }
-
-    // Diagnostic response for UI feedback
-    const targetProfileUrl = platform === 'instagram' 
-      ? 'https://www.instagram.com/ocozycubso' 
-      : 'https://www.facebook.com/cozycubsau/';
+    const result = platform === 'instagram'
+      ? await publishToInstagram({ accountId, token, imageUrl, text })
+      : await publishToFacebook({ pageId: process.env.FACEBOOK_PAGE_ID || 'cozycubsau', token, imageUrl, text });
 
     return NextResponse.json({
       success: true,
-      simulated: true,
       platform,
-      publishedAt: new Date().toISOString(),
-      postUrl: targetProfileUrl,
-      postPayload: {
-        caption: fullPostText,
-        imageUrl: validPublicImageUrl,
-      },
-      diagnostic: {
-        appAccessToken: appAccessToken ? 'Exchanged Successfully ✅' : 'Failed to fetch',
-        pageAccessToken: process.env.FACEBOOK_PAGE_ACCESS_TOKEN ? 'Configured ✅' : 'Requires Page Admin Permission Token',
-        publicImageUrl: validPublicImageUrl,
-      },
-      message: `OAuth App Access Token exchanged. Target profile: ${targetProfileUrl}`,
+      ...result,
+      message: platform === 'instagram' ? '🎉 Published LIVE to Instagram!' : '🎉 Published LIVE to Facebook Page!'
     });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (err) {
+    console.error(`Meta publish to ${platform} failed:`, err.message);
+    return jsonError(`Nothing was posted. Meta rejected the request: ${err.message}`, 502);
   }
 }

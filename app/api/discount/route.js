@@ -8,7 +8,7 @@ export async function POST(request) {
   if (!body) return jsonError('Invalid request body.');
 
   // Stops anyone guessing codes by brute force.
-  if (isRateLimited(`discount:${clientIp(request)}`, 10)) {
+  if (await isRateLimited(`discount:${clientIp(request)}`, 10)) {
     return jsonError('Too many attempts. Please try again in a few minutes.', 429);
   }
 

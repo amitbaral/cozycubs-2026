@@ -1,8 +1,8 @@
 import SiteShell from '../../src/components/SiteShell';
 import { STATES, SUBURBS } from '../../src/data/suburbs';
+import { SITE_URL } from '../../src/lib/site';
 
-const SITE = 'https://cozycubs.au';
-const URL = `${SITE}/locations`;
+const URL = `${SITE_URL}/locations`;
 const TITLE = 'Custom Doona Covers Delivered Australia-Wide';
 const DESCRIPTION = 'Personalised doona cover sets delivered to suburbs across Sydney, Melbourne, Brisbane, Perth, Adelaide, Canberra, Hobart and Darwin. Find your suburb.';
 
@@ -18,7 +18,7 @@ export default function LocationsPage() {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
       { '@type': 'ListItem', position: 2, name: 'Delivery Areas', item: URL }
     ]
   };

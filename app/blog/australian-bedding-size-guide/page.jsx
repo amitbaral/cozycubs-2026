@@ -1,15 +1,16 @@
-import GuideClient from './GuideClient';
+import GuideContent from './GuideContent';
+import { SITE_URL } from '../../../src/lib/site';
 
 export const metadata = {
   title: 'Australian Bedding Size Guide: Cot to Super King',
   description: 'Australian doona cover sizes: Single (140x210cm), Double (180x210cm), Queen (210x210cm), King (240x220cm), Super King (260x230cm), plus Cot and King Single. Dimensions & sizing tips.',
   alternates: {
-    canonical: 'https://cozycubs.au/blog/australian-bedding-size-guide',
+    canonical: `${SITE_URL}/blog/australian-bedding-size-guide`,
   },
   openGraph: {
     title: 'Ultimate Australian Bedding Size Guide | Cozy Cubs Australia',
     description: 'Learn exact Australian doona dimensions for Single, Double, Queen, King, and Super King bedding.',
-    url: 'https://cozycubs.au/blog/australian-bedding-size-guide',
+    url: `${SITE_URL}/blog/australian-bedding-size-guide`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -20,7 +21,7 @@ export default function SizeGuideArticlePage() {
     '@type': 'Article',
     headline: 'Ultimate Australian Bedding Size Guide: Single to Super King',
     description: 'Complete guide to standard Australian quilt cover dimensions and bedding sizing tips.',
-    url: 'https://cozycubs.au/blog/australian-bedding-size-guide',
+    url: `${SITE_URL}/blog/australian-bedding-size-guide`,
     datePublished: '2026-08-28',
     dateModified: '2026-08-28',
     author: {
@@ -32,7 +33,7 @@ export default function SizeGuideArticlePage() {
       name: 'Cozy Cubs Australia',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://cozycubs.au/logo.png',
+        url: `${SITE_URL}/logo.png`,
       },
     },
   };
@@ -45,19 +46,19 @@ export default function SizeGuideArticlePage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Journal',
-        item: 'https://cozycubs.au/blog',
+        item: `${SITE_URL}/blog`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: 'AU Bedding Size Guide',
-        item: 'https://cozycubs.au/blog/australian-bedding-size-guide',
+        item: `${SITE_URL}/blog/australian-bedding-size-guide`,
       },
     ],
   };
@@ -72,7 +73,7 @@ export default function SizeGuideArticlePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <GuideClient />
+      <GuideContent />
     </>
   );
 }

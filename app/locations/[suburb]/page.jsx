@@ -4,8 +4,7 @@ import ProductCardGrid from '../../../src/components/ProductCardGrid';
 import { CATEGORIES } from '../../../src/data/categories';
 import { SUBURBS, getSuburb, nearbySuburbs, suburbSeed } from '../../../src/data/suburbs';
 import { getProductSummaries } from '../../../src/lib/catalog';
-
-const SITE = 'https://cozycubs.au';
+import { SITE_URL } from '../../../src/lib/site';
 
 export const revalidate = 86400;
 export const dynamicParams = false;
@@ -31,7 +30,7 @@ export async function generateMetadata({ params }) {
   const { suburb: slug } = await params;
   const suburb = getSuburb(slug);
   if (!suburb) return {};
-  const url = `${SITE}/locations/${suburb.slug}`;
+  const url = `${SITE_URL}/locations/${suburb.slug}`;
   const title = `Custom Doona Covers ${suburb.name} ${suburb.state} ${suburb.postcode}`;
   const description = `Personalised name, photo and kids\u2019 artwork doona cover sets delivered to ${suburb.name} ${suburb.postcode}. Cot to Super King, Premium Polyester or 100% Cotton, free tracked shipping over $120.`;
   return {
@@ -60,7 +59,7 @@ export default async function SuburbPage({ params }) {
     console.error('Suburb page: Square fetch failed', err.squareErrors ? JSON.stringify(err.squareErrors) : err);
   }
 
-  const url = `${SITE}/locations/${suburb.slug}`;
+  const url = `${SITE_URL}/locations/${suburb.slug}`;
   const nearby = nearbySuburbs(suburb);
   const faqs = [
     [`Do you deliver custom doona covers to ${suburb.name}?`, `Yes. We deliver to ${suburb.name} ${suburb.state} ${suburb.postcode} and the rest of ${suburb.stateName} with tracked shipping. Shipping is free on orders of $120 AUD or more, and a $15 flat rate below that.`],
@@ -76,7 +75,7 @@ export default async function SuburbPage({ params }) {
       name: `Custom printed doona cover sets delivered to ${placeName(suburb)}`,
       serviceType: 'Custom printed bedding',
       url,
-      provider: { '@type': 'Organization', name: 'Cozy Cubs Australia', url: SITE },
+      provider: { '@type': 'Organization', name: 'Cozy Cubs Australia', url: SITE_URL },
       areaServed: {
         '@type': 'Place',
         name: `${suburb.name} ${suburb.state} ${suburb.postcode}`,
@@ -87,8 +86,8 @@ export default async function SuburbPage({ params }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
-        { '@type': 'ListItem', position: 2, name: 'Delivery Areas', item: `${SITE}/locations` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Delivery Areas', item: `${SITE_URL}/locations` },
         { '@type': 'ListItem', position: 3, name: placeName(suburb), item: url }
       ]
     },

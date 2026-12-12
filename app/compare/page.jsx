@@ -1,15 +1,16 @@
-import CompareClient from './CompareClient';
+import CompareContent from './CompareContent';
+import { SITE_URL } from '../../src/lib/site';
 
 export const metadata = {
   title: 'Cozy Cubs vs Pillowtalk, KAS & Adairs \u2013 Quilt Cover Comparison',
   description: 'How Cozy Cubs personalised doona covers compare with Pillowtalk, KAS Australia and Adairs on customisation, sizes, fabrics and delivery.',
   alternates: {
-    canonical: 'https://cozycubs.au/compare',
+    canonical: `${SITE_URL}/compare`,
   },
   openGraph: {
     title: 'Cozy Cubs vs Pillowtalk, KAS & Adairs | Bedding Brand Comparison',
     description: 'Personalised doona covers compared with traditional Australian bedding retailers.',
-    url: 'https://cozycubs.au/compare',
+    url: `${SITE_URL}/compare`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -26,7 +27,7 @@ export default function ComparePage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Cozy Cubs Australia (Personalised Doona Covers)',
-        url: 'https://cozycubs.au',
+        url: SITE_URL,
       },
       {
         '@type': 'ListItem',
@@ -57,13 +58,13 @@ export default function ComparePage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Compare Brands',
-        item: 'https://cozycubs.au/compare',
+        item: `${SITE_URL}/compare`,
       },
     ],
   };
@@ -78,7 +79,7 @@ export default function ComparePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <CompareClient />
+      <CompareContent />
     </>
   );
 }

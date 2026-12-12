@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { SITE_URL } from './site';
 
 const FROM = process.env.EMAIL_FROM || 'Cozy Cubs Australia <info@cozycubs.au>';
 export const BUSINESS_EMAIL = process.env.BUSINESS_EMAIL || 'info@cozycubs.au';
@@ -27,7 +28,7 @@ function layout(title, body) {
   return `<!doctype html><html><body style="margin:0;background:#F7F4F7;font-family:Arial,Helvetica,sans-serif;color:#445374">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:16px;overflow:hidden">
-<tr><td align="center" style="background:#FFFFFF;padding:22px 28px 8px;border-bottom:4px solid #A5DBE2"><img src="https://cozycubs.au/logo.png" width="160" height="109" alt="Cozy Cubs Australia" style="display:block;border:0;height:auto"></td></tr>
+<tr><td align="center" style="background:#FFFFFF;padding:22px 28px 8px;border-bottom:4px solid #A5DBE2"><img src="${SITE_URL}/logo.png" width="160" height="109" alt="Cozy Cubs Australia" style="display:block;border:0;height:auto"></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 16px;font-size:22px;color:#002169">${escapeHtml(title)}</h1>
 ${body}
@@ -37,14 +38,14 @@ ${body}
 }
 
 // Never throws: a mail outage must not fail a payment that already went through.
-export async function sendEmail({ to, subject, html, replyTo }) {
+export async function sendEmail({ to, subject, html, replyTo, headers }) {
   const client = getResend();
   if (!client) {
     console.error('Email not sent: RESEND_API_KEY is not configured', { subject });
     return { ok: false, error: 'not_configured' };
   }
   try {
-    const { error } = await client.emails.send({ from: FROM, to, subject, html, replyTo });
+    const { error } = await client.emails.send({ from: FROM, to, subject, html, replyTo, headers: headers || undefined });
     if (error) {
       console.error('Resend error:', error);
       return { ok: false, error: error.message };

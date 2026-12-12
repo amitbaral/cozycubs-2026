@@ -9,7 +9,7 @@ export async function POST(request) {
   // Honeypot field: real visitors never see or fill it.
   if (body.website) return NextResponse.json({ success: true });
 
-  if (isRateLimited(`contact:${clientIp(request)}`)) {
+  if (await isRateLimited(`contact:${clientIp(request)}`)) {
     return jsonError('Too many messages. Please try again later or email info@cozycubs.au.', 429);
   }
 

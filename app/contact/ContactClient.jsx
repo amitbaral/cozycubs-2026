@@ -1,19 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import Header from '../../src/components/Header';
-import Footer from '../../src/components/Footer';
-import CartDrawer from '../../src/components/CartDrawer';
-import SizeFabricGuideModal from '../../src/components/SizeFabricGuideModal';
-import SquarePaymentModal from '../../src/components/SquarePaymentModal';
-import AnnouncementBar from '../../src/components/AnnouncementBar';
+import SiteShell from '../../src/components/SiteShell';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
 
 export default function ContactClient() {
-  const [cartItems, setCartItems] = useState([]);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -26,9 +17,6 @@ export default function ContactClient() {
     message: '',
     website: ''
   });
-
-  const cartCount = cartItems.length;
-  const cartTotal = cartItems.reduce((sum, item) => sum + item.price, 0);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,17 +39,8 @@ export default function ContactClient() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F7F4F7' }}>
-      <AnnouncementBar />
-      <Header
-        cartCount={cartCount}
-        cartTotal={cartTotal}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenSizeGuide={() => setSizeGuideOpen(true)}
-        scrollToCustomizer={() => { window.location.href = '/customize'; }}
-      />
-
-      <main style={{ flex: 1, padding: '48px 24px' }}>
+    <SiteShell>
+      <div style={{ padding: '48px 24px' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
           
           <div style={{ textAlign: 'center', marginBottom: '44px' }}>
@@ -201,41 +180,7 @@ export default function ContactClient() {
           </div>
 
         </div>
-      </main>
-
-      <Footer
-        scrollToCustomizer={() => { window.location.href = '/customize'; }}
-        onOpenSizeGuide={() => setSizeGuideOpen(true)}
-      />
-
-      <CartDrawer
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
-        cartItems={cartItems}
-        onClearCart={() => setCartItems([])}
-        onRemoveItem={(id) => setCartItems(prev => prev.filter(item => item.id !== id))}
-        onCheckout={() => {
-          setCartOpen(false);
-          setPaymentModalOpen(true);
-        }}
-      />
-
-      <SizeFabricGuideModal
-        isOpen={sizeGuideOpen}
-        onClose={() => setSizeGuideOpen(false)}
-      />
-
-      <SquarePaymentModal
-        isOpen={paymentModalOpen}
-        onClose={() => setPaymentModalOpen(false)}
-        cartItems={cartItems}
-        totalAmount={cartTotal}
-        onPaymentSuccess={() => {
-          setCartItems([]);
-          setPaymentModalOpen(false);
-          alert('Order placed successfully!');
-        }}
-      />
-    </div>
+      </div>
+    </SiteShell>
   );
 }

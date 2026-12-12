@@ -1,15 +1,16 @@
-import DoonaKingdomClient from './DoonaKingdomClient';
+import DoonaKingdomContent from './DoonaKingdomContent';
+import { SITE_URL } from '../../../src/lib/site';
 
 export const metadata = {
   title: 'Cozy Cubs vs Doona Kingdom \u2013 Custom Quilt Cover Comparison',
   description: 'Cozy Cubs vs Doona Kingdom: personalisation options, print preview, Australian sizes, fabrics and delivery times compared.',
   alternates: {
-    canonical: 'https://cozycubs.au/compare/doona-kingdom',
+    canonical: `${SITE_URL}/compare/doona-kingdom`,
   },
   openGraph: {
     title: 'Cozy Cubs vs Doona Kingdom | Custom Bedding Comparison',
     description: 'How Cozy Cubs personalised doona covers compare with Doona Kingdom.',
-    url: 'https://cozycubs.au/compare/doona-kingdom',
+    url: `${SITE_URL}/compare/doona-kingdom`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -26,7 +27,7 @@ export default function DoonaKingdomComparePage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Cozy Cubs Australia (Personalised Doona Covers)',
-        url: 'https://cozycubs.au',
+        url: SITE_URL,
       },
       {
         '@type': 'ListItem',
@@ -45,19 +46,19 @@ export default function DoonaKingdomComparePage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Compare',
-        item: 'https://cozycubs.au/compare',
+        item: `${SITE_URL}/compare`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: 'Cozy Cubs vs Doona Kingdom',
-        item: 'https://cozycubs.au/compare/doona-kingdom',
+        item: `${SITE_URL}/compare/doona-kingdom`,
       },
     ],
   };
@@ -72,7 +73,7 @@ export default function DoonaKingdomComparePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <DoonaKingdomClient />
+      <DoonaKingdomContent />
     </>
   );
 }

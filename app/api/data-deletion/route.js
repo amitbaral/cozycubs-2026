@@ -7,7 +7,7 @@ export async function POST(request) {
   if (!body) return jsonError('Invalid request body.');
   if (body.website) return NextResponse.json({ success: true });
 
-  if (isRateLimited(`deletion:${clientIp(request)}`, 3)) {
+  if (await isRateLimited(`deletion:${clientIp(request)}`, 3)) {
     return jsonError('Too many requests. Please try again later.', 429);
   }
 

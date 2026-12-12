@@ -1,16 +1,17 @@
 import SocialStudioClient from './SocialStudioClient';
+import { SITE_URL } from '../../src/lib/site';
 
 export const metadata = {
   title: 'Social Studio',
   robots: { index: false, follow: false },
   description: 'AI-powered social media generator for Cozy Cubs Australia. Create captions, hashtags, and 5-slide visual carousels, then publish directly to Instagram and Facebook.',
   alternates: {
-    canonical: 'https://cozycubs.au/social-studio',
+    canonical: `${SITE_URL}/social-studio`,
   },
   openGraph: {
     title: 'AI Social Media Content & Carousel Studio | Cozy Cubs Australia',
     description: 'Generate AI social media captions, hashtags, and carousels for custom bedding.',
-    url: 'https://cozycubs.au/social-studio',
+    url: `${SITE_URL}/social-studio`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -20,7 +21,7 @@ export default function SocialStudioPage() {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Cozy Cubs AI Social Studio',
-    url: 'https://cozycubs.au/social-studio',
+    url: `${SITE_URL}/social-studio`,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'All',
     browserRequirements: 'Requires JavaScript',

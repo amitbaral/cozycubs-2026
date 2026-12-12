@@ -1,5 +1,6 @@
 import App from '../src/App';
 import { getFirstProductPage } from '../src/lib/catalog';
+import { SITE_URL } from '../src/lib/site';
 
 export const revalidate = 1800;
 
@@ -7,12 +8,12 @@ export const metadata = {
   title: { absolute: 'Cozy Cubs Australia | Home & Living, Trending Finds, Gifts & Custom Bedding' },
   description: 'Shop Australian home & kitchen essentials, trending TikTok finds, personalised gifts, and custom made-to-order doona cover sets. Delivered Australia-wide.',
   alternates: {
-    canonical: 'https://cozycubs.au',
+    canonical: SITE_URL,
   },
   openGraph: {
     title: 'Cozy Cubs Australia | Home & Living, Trending Finds, Gifts & Custom Bedding',
     description: 'Shop curated home & kitchen essentials, viral trending finds, personalised gifts, and custom Australian doona cover sets.',
-    url: 'https://cozycubs.au',
+    url: SITE_URL,
     siteName: 'Cozy Cubs Australia',
   },
 };

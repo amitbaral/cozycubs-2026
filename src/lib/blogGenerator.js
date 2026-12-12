@@ -1,8 +1,7 @@
 import { getProduct, getProductSummaries } from './catalog';
 import { productPath, slugify } from './productUrl';
 import { readBlogIndex } from './blogStore';
-
-const SITE = 'https://cozycubs.au';
+import { SITE_URL } from './site';
 
 // Rotated daily so consecutive posts read differently even when products are similar.
 const ANGLES = [
@@ -128,6 +127,6 @@ Include 3 FAQs.`;
     datePublished: now.toISOString(),
     readTime: `${Math.max(2, Math.round(words / 220))} min read`,
     image: product.previewUrl,
-    product: { id: product.id, name: product.name, url: `${SITE}${productPath(product)}`, image: product.previewUrl }
+    product: { id: product.id, name: product.name, url: `${SITE_URL}${productPath(product)}`, image: product.previewUrl }
   };
 }

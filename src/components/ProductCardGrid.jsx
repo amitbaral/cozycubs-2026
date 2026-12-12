@@ -1,5 +1,6 @@
 import { productPath } from '../lib/productUrl';
 import { isBeddingProduct } from '../lib/variations';
+import SmartImage from './SmartImage';
 
 /** Crawlable product cards: plain links and lazy images, no client JS needed. */
 export default function ProductCardGrid({ products, minWidth = 240 }) {
@@ -11,7 +12,7 @@ export default function ProductCardGrid({ products, minWidth = 240 }) {
         return (
           <article key={p.id} className="product-card">
             <a href={href} className="product-card__img" style={{ display: 'block' }} aria-label={p.name}>
-              <img src={p.previewUrl || '/images/custom-doona-kpop.webp'} alt={p.name} loading="lazy" decoding="async" />
+              <SmartImage src={p.previewUrl || '/images/custom-doona-kpop.webp'} alt={p.name} width={384} height={384} />
             </a>
             <div className="product-card__body">
               <h3 className="product-card__title">

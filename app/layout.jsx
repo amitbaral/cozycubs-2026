@@ -1,5 +1,7 @@
 import './globals.css';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
+import { GoogleAnalytics } from '@next/third-parties/google';
+import { SITE_URL } from '../src/lib/site';
 
 const headingFont = Fraunces({
   subsets: ['latin'],
@@ -16,7 +18,7 @@ const bodyFont = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  metadataBase: new URL('https://cozycubs.au'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Cozy Cubs Australia | Home & Living, Trending Finds, Gifts & Custom Bedding',
     template: '%s | Cozy Cubs Australia',
@@ -32,7 +34,7 @@ export const metadata = {
     'custom quilt cover Australia',
     'home storage and decor Australia'
   ],
-  authors: [{ name: 'Cozy Cubs Australia', url: 'https://cozycubs.au' }],
+  authors: [{ name: 'Cozy Cubs Australia', url: SITE_URL }],
   creator: 'Cozy Cubs Australia',
   publisher: 'Cozy Cubs Australia',
   robots: {
@@ -49,15 +51,15 @@ export const metadata = {
   openGraph: {
     title: 'Cozy Cubs Australia | Home & Living, Trending Finds, Gifts & Custom Bedding',
     description: 'Shop curated home & kitchen essentials, viral trending finds, personalised gifts, and custom Australian doona cover sets.',
-    url: 'https://cozycubs.au',
+    url: SITE_URL,
     siteName: 'Cozy Cubs Australia',
     locale: 'en_AU',
     type: 'website',
     images: [
       {
         url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
+        width: 1376,
+        height: 768,
         alt: 'Cozy Cubs Australia Home, Gifts & Custom Bedding Store',
       },
     ],
@@ -79,8 +81,8 @@ export default function RootLayout({ children }) {
     '@context': 'https://schema.org',
     '@type': 'OnlineStore',
     name: 'Cozy Cubs Australia',
-    url: 'https://cozycubs.au',
-    logo: 'https://cozycubs.au/logo.png',
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
     description: 'Australian online store for home & living essentials, trending finds, personalised gifts, and custom made-to-order doona cover sets.',
     telephone: '+61 2 7239 5211',
     email: 'info@cozycubs.au',
@@ -102,10 +104,10 @@ export default function RootLayout({ children }) {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Cozy Cubs Australia',
-    url: 'https://cozycubs.au',
+    url: SITE_URL,
     potentialAction: {
       '@type': 'SearchAction',
-      target: 'https://cozycubs.au/collections?search={search_term_string}',
+      target: `${SITE_URL}/collections?search={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   };
@@ -125,6 +127,7 @@ export default function RootLayout({ children }) {
       <body>
         {children}
       </body>
+      {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />}
     </html>
   );
 }

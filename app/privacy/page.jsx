@@ -1,15 +1,16 @@
-import PrivacyClient from './PrivacyClient';
+import PrivacyContent from './PrivacyContent';
+import { SITE_URL } from '../../src/lib/site';
 
 export const metadata = {
   title: 'Privacy Policy',
   description: 'Cozy Cubs Australia Privacy Policy: Learn how we protect your personal data, SSL Square payment encryption, and private custom photo uploads.',
   alternates: {
-    canonical: 'https://cozycubs.au/privacy',
+    canonical: `${SITE_URL}/privacy`,
   },
   openGraph: {
     title: 'Privacy Policy | Cozy Cubs Australia',
     description: 'Privacy and data protection policies for Cozy Cubs custom bedding studio.',
-    url: 'https://cozycubs.au/privacy',
+    url: `${SITE_URL}/privacy`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -23,13 +24,13 @@ export default function PrivacyPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Privacy Policy',
-        item: 'https://cozycubs.au/privacy',
+        item: `${SITE_URL}/privacy`,
       },
     ],
   };
@@ -40,7 +41,7 @@ export default function PrivacyPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <PrivacyClient />
+      <PrivacyContent />
     </>
   );
 }

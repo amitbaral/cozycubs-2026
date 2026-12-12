@@ -1,12 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import Header from '../../src/components/Header';
-import Footer from '../../src/components/Footer';
-import CartDrawer from '../../src/components/CartDrawer';
-import SizeFabricGuideModal from '../../src/components/SizeFabricGuideModal';
-import SquarePaymentModal from '../../src/components/SquarePaymentModal';
-import AnnouncementBar from '../../src/components/AnnouncementBar';
+import React, { useEffect, useState } from 'react';
+import SiteShell from '../../src/components/SiteShell';
 import { SAMPLE_PATTERNS } from '../../src/data/sampleData';
 import {
   Sparkles,
@@ -41,11 +36,23 @@ const FacebookIcon = ({ size = 18, color = 'currentColor' }) => (
   </svg>
 );
 
+const KEY_STORAGE = 'cozycubs_studio_key';
+
 export default function SocialStudioClient() {
-  const [cartItems, setCartItems] = useState([]);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  // Staff access key, sent with every studio API call and kept only for this browser tab.
+  const [studioKey, setStudioKey] = useState('');
+  const [generateError, setGenerateError] = useState('');
+
+  useEffect(() => {
+    setStudioKey(window.sessionStorage.getItem(KEY_STORAGE) || '');
+  }, []);
+
+  const updateStudioKey = (value) => {
+    setStudioKey(value);
+    window.sessionStorage.setItem(KEY_STORAGE, value);
+  };
+
+  const studioHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${studioKey.trim()}` };
 
   // Studio state
   const [selectedProduct, setSelectedProduct] = useState(SAMPLE_PATTERNS[0]);
@@ -99,10 +106,11 @@ export default function SocialStudioClient() {
   const handleGenerateAI = async () => {
     setIsGenerating(true);
     setPublishStatus(null);
+    setGenerateError('');
     try {
       const res = await fetch('/api/social/generate-caption', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: studioHeaders,
         body: JSON.stringify({
           productName: selectedProduct.name,
           productDesc: selectedProduct.description,
@@ -116,9 +124,12 @@ export default function SocialStudioClient() {
         setCaption(data.caption);
         if (data.hashtags) setHashtags(data.hashtags);
         if (data.carousel) setCarousel(data.carousel);
+      } else {
+        setGenerateError(data.error || 'Could not generate a caption.');
       }
     } catch (err) {
       console.error('AI Generation Error:', err);
+      setGenerateError('Could not generate a caption: ' + err.message);
     } finally {
       setIsGenerating(false);
     }
@@ -131,7 +142,7 @@ export default function SocialStudioClient() {
     try {
       const res = await fetch('/api/social/publish', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: studioHeaders,
         body: JSON.stringify({
           platform: activePlatform,
           caption,
@@ -147,6 +158,8 @@ export default function SocialStudioClient() {
           message: data.message || `Post published successfully to ${activePlatform.toUpperCase()}!`,
           postUrl: data.postUrl,
         });
+      } else {
+        setPublishStatus({ type: 'error', message: data.error || 'Nothing was posted. Please try again.' });
       }
     } catch (err) {
       setPublishStatus({
@@ -167,17 +180,8 @@ export default function SocialStudioClient() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F7F4F7' }}>
-      <AnnouncementBar />
-      <Header
-        cartCount={cartItems.length}
-        cartTotal={cartItems.reduce((sum, i) => sum + i.price, 0)}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenSizeGuide={() => setSizeGuideOpen(true)}
-        scrollToCustomizer={() => { window.location.href = '/customize'; }}
-      />
-
-      <main style={{ flex: 1, padding: '40px 24px' }}>
+    <SiteShell>
+      <div style={{ padding: '40px 24px' }}>
         <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
           
           {/* Header Banner */}
@@ -191,6 +195,24 @@ export default function SocialStudioClient() {
             <p style={{ fontSize: '1.05rem', color: '#6B7590', maxWidth: '680px', margin: '0 auto' }}>
               Select a Cozy Cubs product, generate AI captions with targeted hashtags, build 5-slide carousels, and push directly to social channels.
             </p>
+          </div>
+
+          <div className="glass-card" style={{ padding: '20px 24px', borderRadius: '20px', background: '#FFFFFF', marginBottom: '24px' }}>
+            <label htmlFor="studio-key" style={{ fontSize: '0.85rem', fontWeight: 700, color: '#445374', marginBottom: '8px', display: 'block' }}>
+              Staff access key (needed to generate captions and publish)
+            </label>
+            <input
+              id="studio-key"
+              type="password"
+              autoComplete="off"
+              value={studioKey}
+              onChange={(e) => updateStudioKey(e.target.value)}
+              placeholder="Enter the studio access key"
+              style={{ width: '100%', maxWidth: '420px', padding: '12px 14px', borderRadius: '12px', border: '1px solid #E6E1EA', fontSize: '0.95rem', color: '#002169', background: '#F7F4F7' }}
+            />
+            {generateError && (
+              <p role="alert" style={{ margin: '12px 0 0', color: '#B91C1C', fontSize: '0.9rem', fontWeight: 600 }}>{generateError}</p>
+            )}
           </div>
 
           {/* 2-Column Main Workspace */}
@@ -656,41 +678,7 @@ export default function SocialStudioClient() {
           </div>
 
         </div>
-      </main>
-
-      <Footer
-        scrollToCustomizer={() => { window.location.href = '/customize'; }}
-        onOpenSizeGuide={() => setSizeGuideOpen(true)}
-      />
-
-      <CartDrawer
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
-        cartItems={cartItems}
-        onClearCart={() => setCartItems([])}
-        onRemoveItem={(id) => setCartItems(prev => prev.filter(i => i.id !== id))}
-        onCheckout={() => {
-          setCartOpen(false);
-          setPaymentModalOpen(true);
-        }}
-      />
-
-      <SizeFabricGuideModal
-        isOpen={sizeGuideOpen}
-        onClose={() => setSizeGuideOpen(false)}
-      />
-
-      <SquarePaymentModal
-        isOpen={paymentModalOpen}
-        onClose={() => setPaymentModalOpen(false)}
-        cartItems={cartItems}
-        totalAmount={cartItems.reduce((sum, i) => sum + i.price, 0)}
-        onPaymentSuccess={() => {
-          setCartItems([]);
-          setPaymentModalOpen(false);
-          alert('Order placed successfully!');
-        }}
-      />
-    </div>
+      </div>
+    </SiteShell>
   );
 }

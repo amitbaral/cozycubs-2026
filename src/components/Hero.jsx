@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Sparkles, Flame, Home, Gift, BedDouble } from 'lucide-react';
 import { BearCub } from './Brand';
+import SmartImage from './SmartImage';
 
 const HERO_IMAGE = '/images/hero-doona.webp';
 
@@ -67,7 +68,15 @@ export default function Hero({ scrollToCustomizer, scrollToCatalog, onSelectDepa
         </div>
 
         <div className="hero__media">
-          <img src={HERO_IMAGE} alt="Cozy Cubs Australia home essentials and custom bedding" className="hero__img" />
+          <SmartImage
+            src={HERO_IMAGE}
+            alt="Cozy Cubs Australia home essentials and custom bedding"
+            className="hero__img"
+            width={1200}
+            height={1200}
+            sizes="(max-width: 991px) 100vw, 660px"
+            preload
+          />
           <div className="hero__badge" aria-hidden="true">
             <svg className="ring" viewBox="0 0 100 100">
               <defs>

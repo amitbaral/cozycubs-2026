@@ -1,6 +1,7 @@
-import BlogClient from './BlogClient';
+import BlogContent from './BlogContent';
 import { BLOG_POSTS } from './posts';
 import { getBlogIndex } from '../../src/lib/blogStore';
+import { SITE_URL } from '../../src/lib/site';
 
 export const revalidate = 3600;
 
@@ -10,12 +11,12 @@ export const metadata = {
   title: 'Bedding Guides & Journal',
   description: 'Read expert Australian bedding guides, size matrices, fabric care tips, and creative ideas for custom quilt covers by Cozy Cubs Australia.',
   alternates: {
-    canonical: 'https://cozycubs.au/blog',
+    canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
     title: 'Australian Bedding Guides & Design Journal | Cozy Cubs Australia',
     description: 'Guides on Australian bed sizes, doona cover care and designing custom quilt covers.',
-    url: 'https://cozycubs.au/blog',
+    url: `${SITE_URL}/blog`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -33,17 +34,17 @@ export default async function BlogPage() {
     '@type': 'Blog',
     name: 'Cozy Cubs Bedding & Design Journal',
     description: 'Guides and insights on custom Australian bedding, doona cover care, and nursery styling.',
-    url: 'https://cozycubs.au/blog',
+    url: `${SITE_URL}/blog`,
     publisher: {
       '@type': 'Organization',
       name: 'Cozy Cubs Australia',
-      logo: 'https://cozycubs.au/logo.png',
+      logo: `${SITE_URL}/logo.png`,
     },
     blogPost: posts.slice(0, 30).map((post) => ({
       '@type': 'BlogPosting',
       headline: post.title,
       description: post.excerpt,
-      url: `https://cozycubs.au/blog/${post.slug}`,
+      url: `${SITE_URL}/blog/${post.slug}`,
       datePublished: post.isoDate,
       author: {
         '@type': 'Organization',
@@ -60,13 +61,13 @@ export default async function BlogPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Bedding Journal',
-        item: 'https://cozycubs.au/blog',
+        item: `${SITE_URL}/blog`,
       },
     ],
   };
@@ -81,7 +82,7 @@ export default async function BlogPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <BlogClient posts={posts} />
+      <BlogContent posts={posts} />
     </>
   );
 }

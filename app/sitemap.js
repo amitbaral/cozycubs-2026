@@ -3,8 +3,7 @@ import { productPath } from '../src/lib/productUrl';
 import { CATEGORIES } from '../src/data/categories';
 import { SUBURBS } from '../src/data/suburbs';
 import { getBlogIndex } from '../src/lib/blogStore';
-
-const SITE = 'https://cozycubs.au';
+import { SITE_URL } from '../src/lib/site';
 
 export const revalidate = 3600;
 
@@ -32,7 +31,7 @@ const STATIC_ROUTES = [
 
 export default async function sitemap() {
   const staticEntries = STATIC_ROUTES.map(([path, changeFrequency, priority]) => ({
-    url: `${SITE}${path}`,
+    url: `${SITE_URL}${path}`,
     changeFrequency,
     priority
   }));
@@ -45,7 +44,7 @@ export default async function sitemap() {
   }
 
   const productEntries = products.map((p) => ({
-    url: `${SITE}${productPath(p)}`,
+    url: `${SITE_URL}${productPath(p)}`,
     lastModified: p.updatedAt ? new Date(p.updatedAt) : undefined,
     changeFrequency: 'weekly',
     priority: 0.8,
@@ -53,13 +52,13 @@ export default async function sitemap() {
   }));
 
   const categoryEntries = CATEGORIES.map((c) => ({
-    url: `${SITE}/collections/${c.slug}`,
+    url: `${SITE_URL}/collections/${c.slug}`,
     changeFrequency: 'weekly',
     priority: 0.85
   }));
 
   const blogEntries = (await getBlogIndex()).map((p) => ({
-    url: `${SITE}/blog/${p.slug}`,
+    url: `${SITE_URL}/blog/${p.slug}`,
     lastModified: new Date(p.date),
     changeFrequency: 'monthly',
     priority: 0.6,
@@ -67,7 +66,7 @@ export default async function sitemap() {
   }));
 
   const suburbEntries = SUBURBS.map((s) => ({
-    url: `${SITE}/locations/${s.slug}`,
+    url: `${SITE_URL}/locations/${s.slug}`,
     changeFrequency: 'monthly',
     priority: 0.5
   }));

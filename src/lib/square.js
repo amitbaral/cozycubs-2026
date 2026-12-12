@@ -19,14 +19,18 @@ function splitName(name = '') {
   return { givenName: givenName || undefined, familyName: rest.join(' ') || undefined };
 }
 
-// Reuses an existing Square customer with the same email so orders group under one profile.
-export async function findOrCreateCustomer(square, { name, email, phone, address, note }) {
+export async function findCustomerIdByEmail(square, email) {
   const found = await square.customers.search({
     limit: 1,
     query: { filter: { emailAddress: { exact: email } } }
   });
-  const existing = found.customers?.[0];
-  if (existing) return existing.id;
+  return found.customers?.[0]?.id || null;
+}
+
+// Reuses an existing Square customer with the same email so orders group under one profile.
+export async function findOrCreateCustomer(square, { name, email, phone, address, note }) {
+  const existingId = await findCustomerIdByEmail(square, email);
+  if (existingId) return existingId;
 
   const { customer } = await square.customers.create({
     idempotencyKey: crypto.randomUUID(),
@@ -38,6 +42,8 @@ export async function findOrCreateCustomer(square, { name, email, phone, address
   });
   return customer.id;
 }
+
+export const NEWSLETTER_GROUP = 'Newsletter';
 
 const groupIds = new Map();
 export async function ensureCustomerGroup(square, groupName) {

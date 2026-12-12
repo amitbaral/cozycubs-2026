@@ -14,15 +14,7 @@ export function clientIp(request) {
   return request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
 }
 
-// Best-effort per-instance limiter for public forms; serverless instances don't share memory.
-const hits = new Map();
-export function isRateLimited(key, limit = 5, windowMs = 10 * 60 * 1000) {
-  const now = Date.now();
-  const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  hits.set(key, recent);
-  return recent.length > limit;
-}
+export { isRateLimited } from './rateLimit';
 
 export async function readJson(request) {
   try {

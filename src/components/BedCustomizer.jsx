@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { upload } from '@vercel/blob/client';
 import { Upload, ShoppingBag, Search, RotateCcw, Move, Check, AlertTriangle, ChevronDown, RefreshCw } from 'lucide-react';
 import { BearCub } from './Brand';
+import SmartImage from './SmartImage';
 import { AU_BED_SIZES, FABRIC_OPTIONS, BACKING_COLORS, FONTS_LIST } from '../data/sampleData';
 import { getVariationOptions, CUSTOM_PHOTO_ITEM_ID, isBeddingProduct } from '../lib/variations';
 import { useSquareProducts, useInfiniteScroll } from '../lib/useSquareProducts';
@@ -502,7 +503,7 @@ export default function BedCustomizer({ onAddToCart, customizerRef, onOpenSizeGu
                     title={pattern.name}
                     aria-label={pattern.name}
                   >
-                    <img src={pattern.previewUrl} alt="" loading="lazy" />
+                    <SmartImage src={pattern.previewUrl} alt="" width={120} height={120} />
                   </button>
                 ))}
                 {filteredPatterns.length === 0 && !patternsLoading && (

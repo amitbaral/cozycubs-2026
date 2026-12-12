@@ -1,15 +1,16 @@
-import AboutClient from './AboutClient';
+import AboutContent from './AboutContent';
+import { SITE_URL } from '../../src/lib/site';
 
 export const metadata = {
   title: 'About Us \u2013 Personalised Doona Cover Studio',
   description: 'Meet Cozy Cubs Australia: a Sydney-based studio making personalised doona cover sets with your names, photos and kids\u2019 artwork, in standard Australian bed sizes.',
   alternates: {
-    canonical: 'https://cozycubs.au/about',
+    canonical: `${SITE_URL}/about`,
   },
   openGraph: {
     title: 'About Cozy Cubs Australia',
     description: 'The story behind Cozy Cubs personalised doona covers and custom bedding for Australian homes.',
-    url: 'https://cozycubs.au/about',
+    url: `${SITE_URL}/about`,
     siteName: 'Cozy Cubs Australia',
   },
 };
@@ -23,13 +24,13 @@ export default function AboutPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://cozycubs.au',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'About Us',
-        item: 'https://cozycubs.au/about',
+        item: `${SITE_URL}/about`,
       },
     ],
   };
@@ -40,7 +41,7 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <AboutClient />
+      <AboutContent />
     </>
   );
 }

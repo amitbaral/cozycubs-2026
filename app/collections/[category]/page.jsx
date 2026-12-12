@@ -4,8 +4,7 @@ import ProductCardGrid from '../../../src/components/ProductCardGrid';
 import { CATEGORIES, getCategory, productsInCategory } from '../../../src/data/categories';
 import { getProductSummaries } from '../../../src/lib/catalog';
 import { productPath } from '../../../src/lib/productUrl';
-
-const SITE = 'https://cozycubs.au';
+import { SITE_URL } from '../../../src/lib/site';
 
 export const revalidate = 1800;
 export const dynamicParams = false;
@@ -18,7 +17,7 @@ export async function generateMetadata({ params }) {
   const { category: slug } = await params;
   const category = getCategory(slug);
   if (!category) return {};
-  const url = `${SITE}/collections/${category.slug}`;
+  const url = `${SITE_URL}/collections/${category.slug}`;
   return {
     title: category.title,
     description: category.description,
@@ -41,7 +40,7 @@ export default async function CategoryPage({ params }) {
     console.error('Category page: Square fetch failed', err.squareErrors ? JSON.stringify(err.squareErrors) : err);
   }
 
-  const url = `${SITE}/collections/${category.slug}`;
+  const url = `${SITE_URL}/collections/${category.slug}`;
   const schemas = [
     {
       '@context': 'https://schema.org',
@@ -55,7 +54,7 @@ export default async function CategoryPage({ params }) {
         itemListElement: products.slice(0, 50).map((p, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
-          url: `${SITE}${productPath(p)}`,
+          url: `${SITE_URL}${productPath(p)}`,
           name: p.name
         }))
       }
@@ -64,8 +63,8 @@ export default async function CategoryPage({ params }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
-        { '@type': 'ListItem', position: 2, name: 'Collections', item: `${SITE}/collections` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Collections', item: `${SITE_URL}/collections` },
         { '@type': 'ListItem', position: 3, name: category.name, item: url }
       ]
     },

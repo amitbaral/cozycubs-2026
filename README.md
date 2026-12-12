@@ -1,24 +1,31 @@
-# Cozy Cubs Australia 2026 Website
+# Cozy Cubs Australia website
 
-# cozycubs-2026
+Next.js 16 storefront for **Cozy Cubs Australia** ([www.cozycubs.au](https://www.cozycubs.au)): home & living products, gifts, and made-to-order custom printed doona cover sets with an online designer that shows a live print preview.
 
-Official Next.js 16 website for **Cozy Cubs Australia** — Australia's #1 custom bedding studio. Featuring interactive 3D bed customizer, GOTS organic cotton specifications, Square payment gateway integration, and enterprise-grade SEO architecture.
+## Tech stack
+- **Framework:** Next.js 16 App Router
+- **Catalog, checkout and customers:** Square (Catalog, Orders, Payments, Web Payments SDK)
+- **Email:** Resend
+- **File storage:** Vercel Blob (customer artwork uploads, generated blog posts)
+- **Analytics:** Google Analytics 4 (optional, enabled by `NEXT_PUBLIC_GA_MEASUREMENT_ID`)
+- **SEO:** dynamic sitemap, robots, web manifest and Schema.org JSON-LD
 
-## Tech Stack
-- **Framework:** Next.js 16 App Router (Turbopack)
-- **Styling:** Custom CSS with Glassmorphism UI tokens
-- **Icons:** Lucide React
-- **Payments:** Square Web Payments API
-- **SEO Architecture:** Dynamic XML Sitemap, Robots Directives, Web Manifest, Schema.org JSON-LD (OnlineStore, Product, Offer, FAQPage, ItemList, Breadcrumbs, Article).
-
-## Getting Started
+## Getting started
 ```bash
-# Install dependencies
 npm install
-
-# Run development server
+cp .env.example .env.local   # then fill in the values
 npm run dev
-
-# Build for production
-npm run build
 ```
+
+## Scripts
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run lint` | Lint with oxlint |
+| `npm test` | Unit tests (Node's built-in test runner) |
+
+## Configuration
+Every environment variable is documented in [.env.example](./.env.example). The public site URL lives in one place, [src/lib/site.js](./src/lib/site.js).
+
+`/social-studio` is a staff tool. Its APIs reject every request until `SOCIAL_STUDIO_SECRET` is set, and staff enter that key on the page.
