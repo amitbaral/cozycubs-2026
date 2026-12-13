@@ -24,7 +24,12 @@ export default async function HomePage() {
     const page = await getFirstProductPage();
     initialPage = {
       nextCursor: page.nextCursor,
-      products: page.products.map((p) => ({ ...p, description: p.description.slice(0, 300), imageUrls: undefined }))
+      // Trim to the fields the home page reads; the full objects bloat the HTML payload.
+      products: page.products.map(({ sku, createdAt, updatedAt, imageUrls, variations, ...p }) => ({
+        ...p,
+        description: p.description.slice(0, 160),
+        variations: (variations || []).map(({ id, name, priceAUD }) => ({ id, name, priceAUD }))
+      }))
     };
   } catch (err) {
     console.error('Home: Square fetch failed', err.squareErrors ? JSON.stringify(err.squareErrors) : err);

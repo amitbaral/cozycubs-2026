@@ -231,10 +231,9 @@ export default function ProductClient({ id, initialProduct = null, related = [],
                       <button
                         key={src}
                         onClick={() => setActiveImage(idx)}
-                        aria-label={`View image ${idx + 1} of ${product.name}`}
                         className={`pattern-tile${activeImage === idx ? ' is-active' : ''}`}
                       >
-                        <SmartImage src={src} alt="" width={120} height={120} />
+                        <SmartImage src={src} alt={`${product.name} – image ${idx + 1}`} width={120} height={120} />
                       </button>
                     ))}
                   </div>

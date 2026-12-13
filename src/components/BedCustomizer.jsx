@@ -501,9 +501,8 @@ export default function BedCustomizer({ onAddToCart, customizerRef, onOpenSizeGu
                     onClick={() => choosePattern(pattern)}
                     className={`pattern-tile${!customImage && selectedPattern.id === pattern.id ? ' is-active' : ''}`}
                     title={pattern.name}
-                    aria-label={pattern.name}
                   >
-                    <SmartImage src={pattern.previewUrl} alt="" width={120} height={120} />
+                    <SmartImage src={pattern.previewUrl} alt={pattern.name} width={120} height={120} />
                   </button>
                 ))}
                 {filteredPatterns.length === 0 && !patternsLoading && (
