@@ -2,6 +2,7 @@ import './globals.css';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { SITE_URL } from '../src/lib/site';
+import MetaPixel from '../src/components/MetaPixel';
 
 const headingFont = Fraunces({
   subsets: ['latin'],
@@ -126,6 +127,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
+        {process.env.NEXT_PUBLIC_META_PIXEL_ID && <MetaPixel pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />}
       </body>
       {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />}
     </html>
