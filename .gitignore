@@ -27,3 +27,6 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Claude Flow local state
+.claude-flow/

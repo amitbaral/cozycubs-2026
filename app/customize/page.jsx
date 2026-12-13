@@ -2,14 +2,14 @@ import CustomizeClient from './CustomizeClient';
 import { SITE_URL } from '../../src/lib/site';
 
 export const metadata = {
-  title: 'Design Your Own Doona Cover \u2013 Online Designer',
-  description: 'Design your own doona cover online. Upload a photo or kids\u2019 drawing, add a name, preview the print at real proportions and order in any Australian bed size.',
+  title: 'Design Your Own Doona Cover & Quilt Cover Set \u2013 Online Designer',
+  description: 'Design your own custom doona cover or photo quilt cover set online. Upload any photo or kids\u2019 drawing, add a name, preview it and order in any Australian bed size.',
   alternates: {
     canonical: `${SITE_URL}/customize`,
   },
   openGraph: {
-    title: 'Design Your Own Doona Cover | Cozy Cubs Australia',
-    description: 'Upload a photo, add a name and preview your custom doona cover before you order.',
+    title: 'Design Your Own Doona Cover & Quilt Cover | Cozy Cubs Australia',
+    description: 'Upload any photo, add a name and preview your custom doona / quilt cover set before you order.',
     url: `${SITE_URL}/customize`,
     siteName: 'Cozy Cubs Australia',
   },

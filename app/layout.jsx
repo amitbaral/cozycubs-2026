@@ -33,6 +33,9 @@ export const metadata = {
     'custom doona cover',
     'personalised doona cover Australia',
     'custom quilt cover Australia',
+    'photo quilt cover',
+    'personalised quilt cover set',
+    'custom photo doona cover',
     'home storage and decor Australia'
   ],
   authors: [{ name: 'Cozy Cubs Australia', url: SITE_URL }],

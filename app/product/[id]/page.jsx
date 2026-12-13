@@ -22,7 +22,7 @@ function metaDescription(product) {
   const text = plainDescription(product);
   const bedding = isBeddingProduct(product);
   const fallback = bedding
-    ? `${product.name}: a custom printed doona cover set made to order in standard Australian bed sizes, in Premium Polyester or 100% Cotton.`
+    ? `${product.name}: a custom printed doona cover (quilt cover) set made to order in standard Australian bed sizes, in Premium Polyester or 100% Cotton.`
     : `${product.name} — shop online at Cozy Cubs Australia with tracked nationwide delivery and free shipping over $120 AUD.`;
   const source = text.length > 60 ? text : fallback;
   if (source.length <= 158) return source;

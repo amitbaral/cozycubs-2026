@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { fetchProductPage } from '../../../src/lib/catalog';
 import { productPath } from '../../../src/lib/productUrl';
 import { SITE_URL } from '../../../src/lib/site';
+import { isBeddingProduct } from '../../../src/lib/variations';
 
 // Google Merchant Center product feed (RSS 2.0 + g: namespace), fetched daily by Merchant Center.
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,15 @@ function cleanDescription(product) {
   return (text || `${product.name} from ${BRAND}, delivered Australia-wide.`).slice(0, 1500);
 }
 
-function itemXml({ id, title, description, link, images, price }) {
+// Australians search "quilt cover" as often as "doona cover", so bedding titles carry both terms.
+function feedTitle(name, bedding) {
+  if (!bedding) return name;
+  if (/quilt/i.test(name)) return name;
+  if (/doona|duvet/i.test(name)) return `${name} | Quilt Cover Set`;
+  return `${name} | Custom Doona & Quilt Cover Set`;
+}
+
+function itemXml({ id, title, description, link, images, price, bedding }) {
   const [image, ...extra] = images;
   return `<item>
 <g:id>${esc(id)}</g:id>
@@ -40,7 +49,9 @@ function itemXml({ id, title, description, link, images, price }) {
 <g:condition>new</g:condition>
 <g:price>${price.toFixed(2)} AUD</g:price>
 <g:brand>${esc(BRAND)}</g:brand>
-<g:identifier_exists>no</g:identifier_exists>
+<g:identifier_exists>no</g:identifier_exists>${bedding ? `
+<g:google_product_category>Home &amp; Garden &gt; Linens &amp; Bedding &gt; Bedding &gt; Duvet Covers</g:google_product_category>
+<g:product_type>Bedding &gt; Custom Doona &amp; Quilt Cover Sets</g:product_type>` : ''}
 </item>`;
 }
 
@@ -58,13 +69,14 @@ const allProducts = unstable_cache(async () => {
         name: p.name,
         description: cleanDescription(p),
         imageUrls: p.imageUrls.slice(0, 6),
-        price: Math.min(...prices)
+        price: Math.min(...prices),
+        bedding: isBeddingProduct(p)
       });
     }
     cursor = page.nextCursor;
   } while (cursor);
   return all;
-}, ['google-feed-products-v2'], { revalidate: 3600, tags: ['square-catalog'] });
+}, ['google-feed-products-v3'], { revalidate: 3600, tags: ['square-catalog'] });
 
 export async function GET() {
   let products;
@@ -77,7 +89,7 @@ export async function GET() {
 
   // One item per product at its lowest variant price; the product page's JSON-LD lists every size/fabric offer.
   const items = products.map((p) =>
-    itemXml({ id: p.id, title: p.name, description: p.description, link: `${SITE_URL}${productPath(p)}`, images: p.imageUrls, price: p.price })
+    itemXml({ id: p.id, title: feedTitle(p.name, p.bedding), description: p.description, link: `${SITE_URL}${productPath(p)}`, images: p.imageUrls, price: p.price, bedding: p.bedding })
   );
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
