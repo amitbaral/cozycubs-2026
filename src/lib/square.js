@@ -21,7 +21,7 @@ function splitName(name = '') {
 
 export async function findCustomerIdByEmail(square, email) {
   const found = await square.customers.search({
-    limit: 1,
+    limit: BigInt(1), // the Square SDK types this field as bigint and rejects a plain number
     query: { filter: { emailAddress: { exact: email } } }
   });
   return found.customers?.[0]?.id || null;
