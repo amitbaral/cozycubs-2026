@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { RefreshCw, Search, ArrowRight, ShoppingBag, Flame, Home, Gift, BedDouble, LayoutGrid } from 'lucide-react';
 import { BearCub } from './Brand';
+import Link from 'next/link';
 import SmartImage from './SmartImage';
 import { useSquareProducts, useInfiniteScroll } from '../lib/useSquareProducts';
 import { productPath } from '../lib/productUrl';
@@ -257,14 +258,6 @@ export default function Catalog({
                 const badgeLabel = getProductCategory(product);
                 const href = productPath(product);
 
-                const customize = () => onCustomizePattern({
-                  id: product.id,
-                  name: product.name,
-                  previewUrl: displayImage,
-                  variations: product.variations,
-                  minPriceAUD: product.minPriceAUD
-                });
-
                 return (
                   <article key={product.id} className="product-card">
                     <a href={href} className="product-card__img" aria-label={`View details for ${product.name}`} style={{ display: 'block' }}>
@@ -297,9 +290,15 @@ export default function Catalog({
                           <span className="product-card__price">{product.minPriceAUD != null ? `$${product.minPriceAUD}` : '—'}</span>
                         </div>
                         {bedding ? (
-                          <button onClick={customize} className="btn-outline" style={{ padding: '10px 18px', fontSize: '0.88rem' }}>
+                          // Opens the designer page with this pattern preloaded (scrolling to the
+                          // homepage designer far below the catalog felt like the button did nothing).
+                          <Link
+                            href={`/customize?product=${encodeURIComponent(product.id)}`}
+                            className="btn-outline"
+                            style={{ padding: '10px 18px', fontSize: '0.88rem', textDecoration: 'none' }}
+                          >
                             Customise <ArrowRight size={15} />
-                          </button>
+                          </Link>
                         ) : hasMultipleVars ? (
                           <a href={href} className="btn-outline" style={{ padding: '10px 18px', fontSize: '0.88rem', textDecoration: 'none' }}>
                             Options <ArrowRight size={15} />
