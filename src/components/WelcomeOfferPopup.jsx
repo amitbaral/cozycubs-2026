@@ -9,7 +9,7 @@ import { useCart } from '../lib/cartStore';
 const STORAGE_KEY = 'cc_welcome_offer';
 const SHOW_AFTER_MS = 12000;
 const SNOOZE_DAYS = 7;
-const HIDDEN_ON = ['/unsubscribe', '/social-studio', '/data-deletion'];
+const HIDDEN_ON = ['/boutique', '/unsubscribe', '/social-studio', '/data-deletion'];
 const MOBILE_QUERY = '(max-width: 640px)';
 
 function readState() {
