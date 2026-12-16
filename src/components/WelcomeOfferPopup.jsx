@@ -9,7 +9,8 @@ import { useCart } from '../lib/cartStore';
 const STORAGE_KEY = 'cc_welcome_offer';
 const SHOW_AFTER_MS = 12000;
 const SNOOZE_DAYS = 7;
-const HIDDEN_ON = ['/unsubscribe', '/social-studio', '/data-deletion'];
+// /customize: visitors there are mid-design (high intent), so don't cover the designer.
+const HIDDEN_ON = ['/unsubscribe', '/social-studio', '/data-deletion', '/customize'];
 const MOBILE_QUERY = '(max-width: 640px)';
 
 function readState() {

@@ -1017,8 +1017,12 @@ img {
   overflow: hidden;
   border: 2px solid transparent;
   padding: 0;
+  display: block;
+  width: 100%;
 }
-.pattern-tile img { width: 100%; height: 100%; object-fit: cover; }
+/* Absolute fill: iOS Safari doesn't resolve height:100% inside an aspect-ratio <button>,
+   so the image rendered at its natural height and overflowed the tile. */
+.pattern-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pattern-tile.is-active { border-color: var(--plum); box-shadow: 0 0 0 2px var(--plum-soft); }
 
 .pattern-grid {
