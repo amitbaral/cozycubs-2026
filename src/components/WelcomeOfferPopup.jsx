@@ -4,11 +4,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
+import { useCart } from '../lib/cartStore';
 
 const STORAGE_KEY = 'cc_welcome_offer';
 const SHOW_AFTER_MS = 12000;
 const SNOOZE_DAYS = 7;
 const HIDDEN_ON = ['/unsubscribe', '/social-studio', '/data-deletion'];
+const MOBILE_QUERY = '(max-width: 640px)';
 
 function readState() {
   try {
@@ -41,30 +43,66 @@ export default function WelcomeOfferPopup() {
   const [error, setError] = useState('');
   const [discount, setDiscount] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [isSheet, setIsSheet] = useState(false);
   const inputRef = useRef(null);
+  const cardRef = useRef(null);
+  const { cartCount, isCartOpen } = useCart();
 
   const hiddenHere = HIDDEN_ON.some((p) => pathname?.startsWith(p));
+  // Never interrupt someone who is already buying (the payment modal is only reachable from the cart).
+  const shopping = cartCount > 0 || isCartOpen;
 
   useEffect(() => {
-    if (hiddenHere || !shouldShow()) return;
+    if (hiddenHere || shopping || !shouldShow()) return;
+    const mobile = window.matchMedia(MOBILE_QUERY).matches;
+    setIsSheet(mobile);
+    let timeUp = false;
+    let scrolled = false;
     const show = () => setOpen((wasOpen) => wasOpen || shouldShow());
-    const timer = setTimeout(show, SHOW_AFTER_MS);
+    // Mobile shows a small non-blocking bottom sheet, and only once the visitor has engaged
+    // (time on page plus some scrolling), to stay clear of Google's intrusive-interstitial rule.
+    const maybeShow = () => { if (timeUp && (scrolled || !mobile)) show(); };
+    const timer = setTimeout(() => { timeUp = true; maybeShow(); }, SHOW_AFTER_MS);
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.6) { scrolled = true; maybeShow(); }
+    };
     // Desktop exit intent: the cursor leaves through the top of the window.
     const onLeave = (e) => { if (e.clientY <= 0) show(); };
-    document.addEventListener('mouseout', onLeave);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (!mobile) document.addEventListener('mouseout', onLeave);
     return () => {
       clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('mouseout', onLeave);
     };
-  }, [hiddenHere]);
+  }, [hiddenHere, shopping]);
+
+  // If the visitor starts shopping while the offer is showing, get out of the way.
+  useEffect(() => {
+    if (open && shopping) setOpen(false);
+  }, [open, shopping]);
 
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const previousFocus = document.activeElement;
+    if (!isSheet) inputRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      // Keep Tab inside the modal dialog (the mobile sheet is non-modal, so it doesn't trap).
+      if (e.key === 'Tab' && !isSheet && cardRef.current) {
+        const focusable = cardRef.current.querySelectorAll('button:not([disabled]), input:not([tabindex="-1"])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [open, isSheet]);
 
   function close() {
     setOpen(false);
@@ -105,8 +143,12 @@ export default function WelcomeOfferPopup() {
   if (!open || hiddenHere) return null;
 
   return (
-    <div className="welcome-pop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="welcome-pop__card" role="dialog" aria-modal="true" aria-labelledby="welcome-pop-title">
+    <div
+      className={`welcome-pop${isSheet ? ' welcome-pop--sheet' : ''}`}
+      role="presentation"
+      onMouseDown={(e) => { if (!isSheet && e.target === e.currentTarget) close(); }}
+    >
+      <div ref={cardRef} className="welcome-pop__card" role="dialog" aria-modal={!isSheet} aria-labelledby="welcome-pop-title">
         <button type="button" className="welcome-pop__close" onClick={close} aria-label="Close">
           <X size={22} />
         </button>
@@ -125,7 +167,7 @@ export default function WelcomeOfferPopup() {
                   <p className="welcome-pop__small">We&apos;ve emailed it to you too.</p>
                 </>
               ) : (
-                <p className="welcome-pop__text">Thanks for joining. Check your inbox for a welcome email.</p>
+                <p className="welcome-pop__text">Thanks for joining! Check your inbox. If your code isn&apos;t there, reply to the welcome email and we&apos;ll send it.</p>
               )}
               <button type="button" className="btn-accent welcome-pop__btn" onClick={close}>Start shopping</button>
             </div>

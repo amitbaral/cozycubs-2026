@@ -67,6 +67,8 @@ function offerFor(product, variation, url) {
     sku: variation.sku || variation.id,
     price: variation.priceAUD.toFixed(2),
     priceCurrency: 'AUD',
+    // Rolling one year ahead; recomputed whenever the page is regenerated.
+    priceValidUntil: new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10),
     availability: 'https://schema.org/InStock',
     itemCondition: 'https://schema.org/NewCondition',
     url,

@@ -1,5 +1,3 @@
-import { sendGAEvent } from '@next/third-parties/google';
-
 // GA4 event names mapped to Meta Pixel standard events.
 const META_EVENTS = {
   view_item: 'ViewContent',
@@ -28,7 +26,13 @@ export function trackEvent(name, params = {}) {
   if (typeof window === 'undefined') return;
   // Tracking sits inside the cart and payment flows, so it must never be able to break them.
   try {
-    if (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) sendGAEvent('event', name, params);
+    if (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) {
+      // sendGAEvent drops events (with a console warning) fired before the GA script creates
+      // dataLayer. Queue them instead; gtag.js processes the existing queue when it loads.
+      window.dataLayer ||= [];
+      window.gtag ||= function gtag() { window.dataLayer.push(arguments); };
+      window.gtag('event', name, params);
+    }
   } catch (err) {
     console.warn('Analytics event failed:', err);
   }

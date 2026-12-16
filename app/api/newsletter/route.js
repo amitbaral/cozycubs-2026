@@ -39,6 +39,11 @@ export async function POST(request) {
     });
   }
 
+  // The popup promises 10% off, so a missing code is a broken promise: make it visible in the logs.
+  if (!welcome) {
+    console.error('Newsletter signup without a welcome code: NEWSLETTER_DISCOUNT_CODE is unset or not found in Square');
+  }
+
   const unsubscribe = unsubscribeLinks(email);
   await sendEmail({
     to: email,
