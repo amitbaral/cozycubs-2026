@@ -1,67 +1,51 @@
 import React from 'react';
-import { ArrowRight, Sparkles, Flame, Home, Gift, BedDouble } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { BearCub } from './Brand';
 import SmartImage from './SmartImage';
 
 const HERO_IMAGE = '/images/hero-doona.webp';
 
-const QUICK_DEPTS = [
-  { id: 'trending', label: 'Trending & TikTok Finds', icon: Flame },
-  { id: 'home-living', label: 'Home & Kitchen', icon: Home },
-  { id: 'gifts', label: 'Personalised Gifts', icon: Gift },
-  { id: 'bedding', label: 'Custom Bedding', icon: BedDouble }
+const themes = [
+  ['Names', 'personalised-name-doona-covers'],
+  ['Photos', 'custom-photo-doona-covers'],
+  ['Kids’ drawings', 'kids-artwork-doona-covers'],
+  ['Pets', 'pet-quilt-covers'],
+  ['Sports', 'sports-doona-covers']
 ];
 
-export default function Hero({ scrollToCustomizer, scrollToCatalog, onSelectDepartment }) {
-  const handleDeptClick = (deptId) => {
-    if (onSelectDepartment) {
-      onSelectDepartment(deptId);
-    } else {
-      window.location.href = `/collections?department=${deptId}`;
-    }
-  };
-
+export default function Hero({ scrollToCustomizer, onSelectDepartment }) {
   return (
     <section className="hero">
       <div className="container hero__grid">
         <div>
           <span className="section-label">
-            Australian Lifestyle &amp; Custom Store <BearCub size={18} />
+            Personalised doona covers <BearCub size={18} />
           </span>
           <h1 className="hero__title">
-            Curated Home, Trending Finds &amp; Custom Bedding
+            Their art. Their name. Their very own bedding.
           </h1>
           <p className="hero__text">
-            Shop viral TikTok gadgets, clever kitchen &amp; room organisation, thoughtful gifts, and our signature made-to-order Australian doona cover sets.
+            Turn a favourite photo or a child’s drawing into a doona cover. Add a name and preview the design before you order.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '28px' }}>
-            <button
-              onClick={scrollToCatalog || (() => { window.location.href = '/collections'; })}
-              className="btn-primary"
-            >
-              Shop All Products <ArrowRight size={18} />
+            <button onClick={scrollToCustomizer} className="btn-primary">
+              <Sparkles size={18} /> Create my bedding
             </button>
-            <button onClick={scrollToCustomizer} className="btn-accent">
-              <Sparkles size={18} /> Custom Bedding Studio
+            <button onClick={() => onSelectDepartment('bedding')} className="btn-outline">
+              Browse bedding <ArrowRight size={18} />
             </button>
           </div>
 
           <div style={{ borderTop: '1px solid var(--line)', paddingTop: '20px' }}>
             <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-text-muted)', marginBottom: '10px' }}>
-              Explore by Department
+              Made to order · Allow 3–4 weeks for delivery
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {QUICK_DEPTS.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  onClick={() => handleDeptClick(id)}
-                  className="filter-pill"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Icon size={15} style={{ color: 'var(--plum)' }} />
+              {themes.map(([label, slug]) => (
+                <a key={slug} href={`/collections/${slug}`} className="filter-pill" style={{ textDecoration: 'none' }}>
                   {label}
-                </button>
+                </a>
               ))}
             </div>
           </div>
@@ -70,7 +54,7 @@ export default function Hero({ scrollToCustomizer, scrollToCatalog, onSelectDepa
         <div className="hero__media">
           <SmartImage
             src={HERO_IMAGE}
-            alt="Cozy Cubs Australia home essentials and custom bedding"
+            alt="Personalised doona cover by Cozy Cubs Australia"
             className="hero__img"
             width={1200}
             height={1200}
@@ -83,7 +67,7 @@ export default function Hero({ scrollToCustomizer, scrollToCatalog, onSelectDepa
                 <path id="hero-ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
               </defs>
               <text fontSize="9.8" fontWeight="700" letterSpacing="2.6" fill="currentColor">
-                <textPath href="#hero-ring">HOME • TRENDING • GIFTS • BEDDING •</textPath>
+                <textPath href="#hero-ring">DESIGN YOUR OWN • COZY CUBS •</textPath>
               </text>
             </svg>
             <BearCub size={40} strokeWidth={1.7} />

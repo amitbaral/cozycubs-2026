@@ -7,11 +7,11 @@ import { Logo } from './Brand';
 import { useCart } from '../lib/cartStore';
 
 const NAV_LINKS = [
-  { href: '/collections', label: 'Shop All' },
-  { href: '/collections?department=trending', label: 'Trending Finds', pill: 'Hot' },
-  { href: '/collections?department=home-living', label: 'Home & Decor' },
-  { href: '/collections?department=gifts', label: 'Gifts' },
   { href: '/collections?department=bedding', label: 'Bedding' },
+  { href: '/collections/custom-photo-doona-covers', label: 'Photo Sets' },
+  { href: '/collections/kids-artwork-doona-covers', label: 'Kids’ Art' },
+  { href: '/collections?department=gifts', label: 'Gifts' },
+  { href: '/collections', label: 'Shop All' },
   { href: '/customize', label: 'Custom Studio', mobileOnly: true },
   { href: '/blog', label: 'Journal' }
 ];

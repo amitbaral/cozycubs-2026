@@ -7,7 +7,7 @@ import Hero from './components/Hero';
 import BedCustomizer from './components/BedCustomizer';
 import Catalog from './components/Catalog';
 import FaqSection from './components/FaqSection';
-import { AboutSplit, DepartmentShowcase, FeaturedReadyMadeSection, HowItWorks, Marquee, QualityBand } from './components/HomeSections';
+import { HowItWorks } from './components/HomeSections';
 import CartDrawer from './components/CartDrawer';
 import SizeFabricGuideModal from './components/SizeFabricGuideModal';
 import Footer from './components/Footer';
@@ -17,7 +17,7 @@ export default function App({ initialPage = null }) {
   const { cartItems, cartCount, cartTotal, isCartOpen, addItem, removeItem, clearCart, openCart, closeCart } = useCart();
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [selectedPattern, setSelectedPattern] = useState(null);
-  const [activeDepartment, setActiveDepartment] = useState('all');
+  const [activeDepartment, setActiveDepartment] = useState('bedding');
 
   const customizerRef = useRef(null);
   const catalogRef = useRef(null);
@@ -62,23 +62,13 @@ export default function App({ initialPage = null }) {
 
       <Hero
         scrollToCustomizer={scrollToCustomizer}
-        scrollToCatalog={scrollToCatalog}
         onSelectDepartment={handleSelectDepartment}
         onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
       />
 
-      <DepartmentShowcase
-        onSelectDepartment={handleSelectDepartment}
-        scrollToCustomizer={scrollToCustomizer}
-      />
+      <HowItWorks scrollToCustomizer={scrollToCustomizer} />
 
-      <FeaturedReadyMadeSection
-        products={initialPage?.products || []}
-        onAddToCart={handleAddToCart}
-        onSelectDepartment={handleSelectDepartment}
-      />
-
-      <div ref={catalogRef}>
+      <div ref={catalogRef} style={{ scrollMarginTop: 100 }}>
         <Catalog
           onCustomizePattern={handleCustomizePattern}
           onAddToCart={handleAddToCart}
@@ -87,8 +77,6 @@ export default function App({ initialPage = null }) {
           onDepartmentChange={setActiveDepartment}
         />
       </div>
-
-      <Marquee />
 
       <section id="customizer" className="section" style={{ paddingBottom: '40px' }}>
         <div className="container" style={{ marginBottom: '28px' }}>
@@ -107,14 +95,7 @@ export default function App({ initialPage = null }) {
         />
       </section>
 
-      <HowItWorks scrollToCustomizer={scrollToCustomizer} />
 
-      <AboutSplit
-        scrollToCustomizer={scrollToCustomizer}
-        onSelectDepartment={handleSelectDepartment}
-      />
-
-      <QualityBand />
 
       <FaqSection />
 
