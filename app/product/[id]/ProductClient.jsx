@@ -273,6 +273,16 @@ export default function ProductClient({ id, initialProduct = null, related = [],
 
                 {bedding ? (
                   <>
+                    {selectedSize && selectedFabric && (
+                      <div style={{ marginBottom: 20, lineHeight: 1.6 }}>
+                        <strong>{selectedSize.name} · {selectedFabric.name}</strong>
+                        {productPrice != null && priceAUD > productPrice && (
+                          <div>Other size and fabric combinations from ${productPrice} AUD.</div>
+                        )}
+                        <div>Made to order · Allow 3–4 weeks for delivery.</div>
+                        <a href="/shipping">Tracked AU shipping · $15 under $120, free from $120</a>
+                      </div>
+                    )}
                     {/* Size Selector */}
                     <div style={{ marginBottom: '20px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>

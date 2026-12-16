@@ -54,7 +54,7 @@ export default function Catalog({
   }, []);
 
   // Filters only make sense across the whole catalog, so they pull in every page.
-  const isFiltering = activeDepartment !== 'all' || activeCategory !== 'All' || searchQuery.trim().length > 0;
+  const isFiltering = (activeDepartment !== 'all' && activeDepartment !== 'bedding') || activeCategory !== 'All' || searchQuery.trim().length > 0;
   const { products, loading: fetching, error: fetchError, hasMore, loadMore } = useSquareProducts({ loadAll: isFiltering, initial: initialPage });
   const loading = fetching && products.length === 0;
   const error = products.length === 0 ? fetchError : null;
@@ -187,7 +187,7 @@ export default function Catalog({
 
         {/* Department Tabs */}
         <div className="dept-tabs" role="tablist" aria-label="Product departments">
-          {DEPARTMENTS.map((dept) => {
+          {[...DEPARTMENTS].sort((a, b) => Number(b.id === 'bedding') - Number(a.id === 'bedding')).map((dept) => {
             const Icon = DEPT_ICONS[dept.id] || LayoutGrid;
             const isActive = activeDepartment === dept.id;
             return (
@@ -212,7 +212,7 @@ export default function Catalog({
                 Popular Collections &amp; Themes
               </span>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                {CATEGORIES.map((c) => (
+                {CATEGORIES.filter((c) => activeDepartment !== 'bedding' || !c.isReadyMadeCategory).map((c) => (
                   <a key={c.slug} href={`/collections/${c.slug}`} className="filter-pill" style={{ textDecoration: 'none', fontSize: '0.82rem' }}>{c.name}</a>
                 ))}
               </div>
@@ -321,7 +321,7 @@ export default function Catalog({
               })}
             </div>
 
-            {filteredProducts.length === 0 && !fetching && (
+            {filteredProducts.length === 0 && !hasMore && !fetching && (
               <div style={{ textAlign: 'center', padding: '48px 20px', background: '#FFFFFF', borderRadius: '20px', border: '1px solid var(--line)' }}>
                 <p style={{ fontWeight: 700, color: 'var(--navy)', marginBottom: '8px' }}>No products match your current filter.</p>
                 <button onClick={() => { setDepartment('all'); setSearchQuery(''); }} className="btn-outline" style={{ marginTop: '8px' }}>

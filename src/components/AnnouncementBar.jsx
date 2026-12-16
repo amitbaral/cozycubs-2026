@@ -9,10 +9,10 @@ export default function AnnouncementBar() {
         <ul className="topbar__list">
           <li><MapPin size={15} /> Australian owned, based in Sydney</li>
           <li className="topbar__sep hidden-mobile">•</li>
-          <li className="hidden-mobile"><Sparkles size={15} /> Home &amp; Living, Trending Finds, Gifts &amp; Custom Bedding</li>
+          <li className="hidden-mobile"><Sparkles size={15} /> Preview your custom bedding before you order</li>
         </ul>
         <ul className="topbar__list hidden-tablet">
-          <li><Truck size={16} /> Free tracked AU shipping over $120</li>
+          <li><Truck size={16} /> Free tracked AU shipping on orders $120+</li>
           <li className="topbar__sep">•</li>
           <li><SocialLinks size={15} /></li>
         </ul>

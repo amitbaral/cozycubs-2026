@@ -6,20 +6,22 @@ import { SITE_URL } from '../../src/lib/site';
 export const revalidate = 1800;
 
 export const metadata = {
-  title: 'Shop All Collections – Trending Finds, Home & Decor, Gifts & Custom Bedding',
-  description: 'Explore Cozy Cubs Australia: trending TikTok finds, kitchen & home storage, personalised gifts, and 470+ custom Australian doona cover designs.',
+  title: 'Shop Personalised Bedding, Gifts & Home Collections',
+  description: 'Browse personalised doona covers, custom gifts and home essentials from Cozy Cubs Australia.',
   alternates: {
     canonical: `${SITE_URL}/collections`,
   },
   openGraph: {
     title: 'Shop All Collections | Cozy Cubs Australia',
-    description: 'Trending finds, home & kitchen essentials, personalised gifts, and custom Australian bedding sets.',
+    description: 'Browse personalised doona covers, custom gifts and home essentials from Cozy Cubs Australia.',
     url: `${SITE_URL}/collections`,
     siteName: 'Cozy Cubs Australia',
   },
 };
 
-export default async function CollectionsPage() {
+export default async function CollectionsPage({ searchParams }) {
+  const department = (await searchParams)?.department;
+  const initialDepartment = ['bedding', 'gifts', 'trending', 'home-living'].includes(department) ? department : 'all';
   let initialPage = null;
   try {
     const page = await getFirstProductPage();
@@ -57,7 +59,7 @@ export default async function CollectionsPage() {
     name: 'Doona Cover Designs & Collections',
     description: 'Personalisable doona cover and quilt cover designs by Cozy Cubs, in standard Australian bed sizes.',
     url: `${SITE_URL}/collections`,
-    mainEntity: initialPage ? {
+    mainEntity: initialPage && initialDepartment === 'all' ? {
       '@type': 'ItemList',
       itemListElement: initialPage.products.slice(0, 30).map((p, idx) => ({
         '@type': 'ListItem',
@@ -78,7 +80,7 @@ export default async function CollectionsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema).replace(/</g, '\\u003c') }}
       />
-      <CollectionsClient initialPage={initialPage} />
+      <CollectionsClient key={initialDepartment} initialDepartment={initialDepartment} initialPage={initialPage} />
     </>
   );
 }
