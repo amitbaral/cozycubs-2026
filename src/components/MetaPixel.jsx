@@ -19,22 +19,18 @@ export default function MetaPixel({ pixelId }) {
   }, [pathname]);
 
   return (
-    <Script
-      id="meta-pixel"
-      strategy="afterInteractive"
-      onReady={() => {
-        const queued = window.__metaPixelQueue || [];
-        window.__metaPixelQueue = [];
-        queued.forEach((args) => window.fbq(...args));
-      }}
-    >
+    // Events queued by trackEvent() before this runs are flushed inside the snippet itself,
+    // right after fbq exists. (onReady can fire before an inline script has executed.)
+    <Script id="meta-pixel" strategy="afterInteractive">
       {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', ${JSON.stringify(String(pixelId))});
-fbq('track', 'PageView');`}
+fbq('track', 'PageView');
+(window.__metaPixelQueue || []).forEach(function(a){fbq.apply(null,a)});
+window.__metaPixelQueue = [];`}
     </Script>
   );
 }

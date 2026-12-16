@@ -1,0 +1,170 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { X } from 'lucide-react';
+import { trackEvent } from '../lib/analytics';
+
+const STORAGE_KEY = 'cc_welcome_offer';
+const SHOW_AFTER_MS = 12000;
+const SNOOZE_DAYS = 7;
+const HIDDEN_ON = ['/unsubscribe', '/social-studio', '/data-deletion'];
+
+function readState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Private mode or storage full: the popup may just show again next visit.
+  }
+}
+
+function shouldShow() {
+  const { subscribed, dismissedAt } = readState();
+  if (subscribed) return false;
+  return !dismissedAt || Date.now() - dismissedAt > SNOOZE_DAYS * 864e5;
+}
+
+export default function WelcomeOfferPopup() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [status, setStatus] = useState('idle'); // idle | sending | done | error
+  const [error, setError] = useState('');
+  const [discount, setDiscount] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const inputRef = useRef(null);
+
+  const hiddenHere = HIDDEN_ON.some((p) => pathname?.startsWith(p));
+
+  useEffect(() => {
+    if (hiddenHere || !shouldShow()) return;
+    const show = () => setOpen((wasOpen) => wasOpen || shouldShow());
+    const timer = setTimeout(show, SHOW_AFTER_MS);
+    // Desktop exit intent: the cursor leaves through the top of the window.
+    const onLeave = (e) => { if (e.clientY <= 0) show(); };
+    document.addEventListener('mouseout', onLeave);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('mouseout', onLeave);
+    };
+  }, [hiddenHere]);
+
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    if (status !== 'done') writeState({ ...readState(), dismissedAt: Date.now() });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setStatus('sending');
+    setError('');
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, website })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || 'Something went wrong. Please try again.');
+      setDiscount(data.discount || null);
+      setStatus('done');
+      writeState({ subscribed: true });
+      trackEvent('generate_lead', { method: 'welcome_popup' });
+    } catch (err) {
+      setError(err.message);
+      setStatus('error');
+    }
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(discount.code);
+      setCopied(true);
+    } catch {
+      // Clipboard blocked: the code is still visible to copy by hand.
+    }
+  }
+
+  if (!open || hiddenHere) return null;
+
+  return (
+    <div className="welcome-pop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className="welcome-pop__card" role="dialog" aria-modal="true" aria-labelledby="welcome-pop-title">
+        <button type="button" className="welcome-pop__close" onClick={close} aria-label="Close">
+          <X size={22} />
+        </button>
+
+        <div className="welcome-pop__body">
+          {status === 'done' ? (
+            <div role="status">
+              <h2 id="welcome-pop-title" className="welcome-pop__title">You&apos;re in!</h2>
+              {discount ? (
+                <>
+                  <p className="welcome-pop__text">Here&apos;s {discount.label} your first order. Use this code at checkout:</p>
+                  <button type="button" className="welcome-pop__code" onClick={copyCode}>
+                    {discount.code}
+                    <span>{copied ? 'Copied!' : 'Tap to copy'}</span>
+                  </button>
+                  <p className="welcome-pop__small">We&apos;ve emailed it to you too.</p>
+                </>
+              ) : (
+                <p className="welcome-pop__text">Thanks for joining. Check your inbox for a welcome email.</p>
+              )}
+              <button type="button" className="btn-accent welcome-pop__btn" onClick={close}>Start shopping</button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <h2 id="welcome-pop-title" className="welcome-pop__title">Get 10% Off Your First Order</h2>
+              <p className="welcome-pop__text">Enter your email below to unlock your discount.</p>
+              <input
+                ref={inputRef}
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email"
+                className="welcome-pop__input"
+                aria-label="Email address"
+                autoComplete="email"
+              />
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
+              />
+              <button type="submit" disabled={status === 'sending'} className="btn-accent welcome-pop__btn">
+                {status === 'sending' ? 'Unlocking…' : 'Claim My 10% Off'}
+              </button>
+              {error && <p role="alert" className="welcome-pop__error">{error}</p>}
+              <button type="button" className="welcome-pop__nothanks" onClick={close}>No thanks</button>
+            </form>
+          )}
+        </div>
+
+        <div className="welcome-pop__image" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}

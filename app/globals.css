@@ -1077,3 +1077,108 @@ img {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+/* Welcome offer popup (10% off first order) */
+.welcome-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 34, 0.55);
+  animation: welcome-pop-fade 0.25s ease-out;
+}
+.welcome-pop__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(680px, 100%);
+  background: var(--color-card-bg);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.welcome-pop__body {
+  padding: 40px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.welcome-pop__title {
+  font-family: var(--heading);
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: var(--navy);
+  margin-bottom: 14px;
+}
+.welcome-pop__text { font-size: 1.05rem; color: var(--text); margin-bottom: 22px; }
+.welcome-pop__input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.welcome-pop__input:focus { outline: 2px solid var(--plum); outline-offset: 1px; }
+.welcome-pop__btn { width: 100%; border-radius: 8px; padding: 14px; font-size: 1.05rem; }
+.welcome-pop__error { color: #B42318; font-size: 0.85rem; margin-top: 10px; }
+.welcome-pop__nothanks {
+  margin-top: 14px;
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.welcome-pop__code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 2px dashed var(--plum);
+  border-radius: 8px;
+  background: var(--plum-soft);
+  color: var(--plum-dark);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.welcome-pop__code span { font-size: 0.75rem; font-weight: 600; letter-spacing: 0; color: var(--color-text-muted); }
+.welcome-pop__small { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 18px; }
+.welcome-pop__image {
+  background: url('/images/hero-doona.webp') center / cover no-repeat, var(--peach);
+  min-height: 360px;
+}
+.welcome-pop__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+@keyframes welcome-pop-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 640px) {
+  .welcome-pop__card { grid-template-columns: 1fr; }
+  .welcome-pop__image { order: -1; min-height: 150px; }
+  .welcome-pop__body { padding: 24px 20px 28px; }
+  .welcome-pop__title { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .welcome-pop { animation: none; } }

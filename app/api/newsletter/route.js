@@ -59,5 +59,9 @@ export async function POST(request) {
     ].filter(Boolean))
   });
 
-  return NextResponse.json({ success: true });
+  // The popup shows the code on screen as well, so the customer doesn't have to wait for the email.
+  return NextResponse.json({
+    success: true,
+    discount: welcome ? { code: welcome.code, label: getDiscountLabel(welcome) } : null
+  });
 }
