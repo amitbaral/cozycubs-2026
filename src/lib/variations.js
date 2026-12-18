@@ -1,4 +1,4 @@
-import { AU_BED_SIZES, FABRIC_OPTIONS } from '../data/sampleData';
+import { AU_BED_SIZES, FABRIC_OPTIONS } from '../data/sampleData.js';
 
 // Square item used to price customer photo uploads ("Custom Designed Personalized Family Photo Doona Cover Set").
 export const CUSTOM_PHOTO_ITEM_ID = 'AWQY2ULAEF4KXBZGSBD7ZWPD';

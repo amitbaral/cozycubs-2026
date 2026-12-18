@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import AnnouncementBar from './components/AnnouncementBar';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import BestSellersSection from './components/BestSellersSection';
 import BedCustomizer from './components/BedCustomizer';
 import Catalog from './components/Catalog';
 import FaqSection from './components/FaqSection';
@@ -13,7 +14,7 @@ import SizeFabricGuideModal from './components/SizeFabricGuideModal';
 import Footer from './components/Footer';
 import { useCart } from './lib/cartStore';
 
-export default function App({ initialPage = null }) {
+export default function App({ initialPage = null, bestSellers = [] }) {
   const { cartItems, cartCount, cartTotal, isCartOpen, addItem, removeItem, clearCart, openCart, closeCart } = useCart();
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [selectedPattern, setSelectedPattern] = useState(null);
@@ -64,6 +65,12 @@ export default function App({ initialPage = null }) {
         scrollToCustomizer={scrollToCustomizer}
         onSelectDepartment={handleSelectDepartment}
         onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+      />
+
+      <BestSellersSection
+        products={bestSellers}
+        fallbackProducts={initialPage?.products || []}
+        scrollToCustomizer={scrollToCustomizer}
       />
 
       <HowItWorks scrollToCustomizer={scrollToCustomizer} />

@@ -1,6 +1,8 @@
 import './globals.css';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
-import { GoogleAnalytics } from '@next/third-parties/google';
+import Script from 'next/script';
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 import { SITE_URL } from '../src/lib/site';
 import MetaPixel from '../src/components/MetaPixel';
 import WelcomeOfferPopup from '../src/components/WelcomeOfferPopup';
@@ -118,7 +120,7 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="en" className={`${headingFont.variable} ${bodyFont.variable}`}>
+    <html lang="en-AU" className={`${headingFont.variable} ${bodyFont.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -133,8 +135,17 @@ export default function RootLayout({ children }) {
         {children}
         <WelcomeOfferPopup />
         {process.env.NEXT_PUBLIC_META_PIXEL_ID && <MetaPixel pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />}
+        {GA_ID && (
+          // lazyOnload keeps gtag.js (~200KB) off the main thread until the page is idle; events fired
+          // earlier wait in window.dataLayer (see src/lib/analytics.js) and are sent once it loads.
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="lazyOnload" />
+            <Script id="ga-init" strategy="lazyOnload">
+              {`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',${JSON.stringify(GA_ID)});`}
+            </Script>
+          </>
+        )}
       </body>
-      {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />}
     </html>
   );
 }

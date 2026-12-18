@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { cleanProductName } from './productUrl';
 import { parseVariation } from './variations';
+import { normalizeSalesKey, selectBestSellers } from './bestsellers';
 
 const SQUARE_VERSION = '2025-01-23';
 const PAGE_SIZE = 100;
@@ -174,3 +175,60 @@ export const getProductSummaries = unstable_cache(
   ['square-product-summaries-v3'],
   { revalidate: REVALIDATE_SECONDS, tags: ['square-catalog'] }
 );
+
+/**
+ * Counts completed Square order quantities by variation/item ID and product name.
+ * Fails soft to `{}` if location ID or Orders read permission is not configured.
+ */
+export const getBestSellerSalesCounts = unstable_cache(
+  async () => {
+    const locationId = process.env.NEXT_PUBLIC_SQUARE_LOCATION_ID;
+    if (!process.env.SQUARE_ACCESS_TOKEN || !locationId) return {};
+    try {
+      const data = await squareFetch('/orders/search', {
+        method: 'POST',
+        body: JSON.stringify({
+          location_ids: [locationId],
+          limit: 200,
+          query: {
+            filter: {
+              state_filter: { states: ['COMPLETED'] }
+            },
+            sort: {
+              sort_field: 'CLOSED_AT',
+              sort_order: 'DESC'
+            }
+          }
+        })
+      });
+      const counts = {};
+      for (const order of data.orders || []) {
+        for (const line of order.line_items || []) {
+          const qty = Math.max(1, parseInt(line.quantity || '1', 10) || 1);
+          if (line.catalog_object_id) {
+            counts[line.catalog_object_id] = (counts[line.catalog_object_id] || 0) + qty;
+          }
+          const key = normalizeSalesKey(cleanProductName(line.name || ''));
+          if (key) {
+            counts[key] = (counts[key] || 0) + qty;
+          }
+        }
+      }
+      return counts;
+    } catch {
+      // Orders scope may not be granted on read-only tokens; curated ranking still applies.
+      return {};
+    }
+  },
+  ['square-bestseller-sales-v1'],
+  { revalidate: 3600, tags: ['square-orders'] }
+);
+
+/** Top best-selling products across the entire catalog, combining live orders with top AU bedding themes. */
+export async function getBestSellers(limit = 8, { diverse = true } = {}) {
+  const [summaries, salesCounts] = await Promise.all([
+    getProductSummaries(),
+    getBestSellerSalesCounts().catch(() => ({}))
+  ]);
+  return selectBestSellers(summaries, { limit, diverse, salesCounts });
+}

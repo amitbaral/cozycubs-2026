@@ -54,6 +54,7 @@ export default function ChristmasGiftGuidePage() {
     headline: TITLE,
     description: DESCRIPTION,
     url: URL,
+    mainEntityOfPage: URL,
     image: `${SITE_URL}/images/hero-doona.webp`,
     datePublished: '2026-10-21',
     dateModified: '2026-10-21',

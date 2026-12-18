@@ -1,6 +1,7 @@
 import SiteShell from '../src/components/SiteShell';
 
-export const metadata = { title: 'Page not found' };
+// Overrides the layout's "index, follow" so 404s carry a single, consistent robots tag.
+export const metadata = { title: 'Page not found', robots: { index: false, follow: true } };
 
 export default function NotFound() {
   return (

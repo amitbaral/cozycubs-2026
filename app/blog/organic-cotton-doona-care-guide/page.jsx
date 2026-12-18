@@ -22,6 +22,8 @@ export default function CareArticlePage() {
     headline: 'How to Wash & Care for Cotton and Polyester Doona Covers',
     description: 'Washing & care guide for printed cotton and polyester quilt cover sets.',
     url: `${SITE_URL}/blog/organic-cotton-doona-care-guide`,
+    mainEntityOfPage: `${SITE_URL}/blog/organic-cotton-doona-care-guide`,
+    image: `${SITE_URL}/images/hero-doona.webp`,
     datePublished: '2026-08-25',
     dateModified: '2026-08-25',
     author: {

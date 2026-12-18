@@ -3,7 +3,7 @@
 // Replaces the root layout when it fails, so it carries its own document and inline styles.
 export default function GlobalError({ error, retry }) {
   return (
-    <html lang="en">
+    <html lang="en-AU">
       <body style={{ margin: 0, minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#F7F3EE', color: '#002169', fontFamily: 'system-ui, sans-serif', padding: '24px' }}>
         <title>Something went wrong | Cozy Cubs Australia</title>
         <div style={{ textAlign: 'center', maxWidth: '520px' }}>

@@ -5,8 +5,10 @@ import { ChevronDown, ArrowRight } from 'lucide-react';
 import { BearCub } from './Brand';
 import { FAQS } from '../data/sampleData';
 
-export default function FaqSection() {
+// headingLevel: 'h1' on the standalone /faq page, 'h2' where the section is embedded (homepage).
+export default function FaqSection({ headingLevel = 'h2' }) {
   const [openIdx, setOpenIdx] = useState(0);
+  const Heading = headingLevel;
 
   return (
     <section id="faq" className="section section--lilac" style={{ scrollMarginTop: '110px' }}>
@@ -14,7 +16,9 @@ export default function FaqSection() {
       <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '56px', alignItems: 'start' }}>
         <div>
           <span className="section-label">FAQs <BearCub size={18} /></span>
-          <h2 className="section-title">Questions? We&apos;ve Got Answers</h2>
+          <Heading className="section-title">
+            {headingLevel === 'h1' ? 'Custom Doona Cover FAQs' : <>Questions? We&apos;ve Got Answers</>}
+          </Heading>
           <p className="section-text" style={{ marginBottom: '30px' }}>
             Printing, sizing, care and delivery. If you can&apos;t find what you need, our team is happy to help.
           </p>

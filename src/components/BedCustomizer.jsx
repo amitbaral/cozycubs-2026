@@ -5,6 +5,7 @@ import { upload } from '@vercel/blob/client';
 import { Upload, ShoppingBag, Search, RotateCcw, Move, Check, AlertTriangle, ChevronDown, RefreshCw } from 'lucide-react';
 import { BearCub } from './Brand';
 import SmartImage from './SmartImage';
+import { IMAGE_HOSTS } from '../lib/imageHosts';
 import { AU_BED_SIZES, FABRIC_OPTIONS, BACKING_COLORS, FONTS_LIST } from '../data/sampleData';
 import { getVariationOptions, CUSTOM_PHOTO_ITEM_ID, isBeddingProduct } from '../lib/variations';
 import { useSquareProducts, useInfiniteScroll } from '../lib/useSquareProducts';
@@ -50,8 +51,24 @@ function photoQuality(width) {
   return { level: 'low', text: 'Low resolution — likely to print blurry' };
 }
 
+// Square catalog originals can be 5MB+ PNGs. The preview never renders wider than ~1000px,
+// so remote catalog images go through the Next.js optimiser (1200 is in images.deviceSizes).
+// Uploaded artwork (blob:/data: URLs) is left untouched.
+function previewSrc(src) {
+  try {
+    const { protocol, hostname } = new URL(src);
+    if (protocol === 'https:' && IMAGE_HOSTS.includes(hostname)) {
+      return `/_next/image?url=${encodeURIComponent(src)}&w=1200&q=75`;
+    }
+  } catch {
+    // Relative or non-URL source: use as-is.
+  }
+  return src;
+}
+
 function PrintArtwork({ design }) {
-  const { image, fit, zoom, pan, backing, text, font, textColor, textSize, textAt } = design;
+  const { image: rawImage, fit, zoom, pan, backing, text, font, textColor, textSize, textAt } = design;
+  const image = rawImage && previewSrc(rawImage);
   const lightText = textColor.toUpperCase() === '#FFFFFF';
   return (
     <>

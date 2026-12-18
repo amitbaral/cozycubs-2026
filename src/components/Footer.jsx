@@ -4,12 +4,14 @@ import React, { useState } from 'react';
 import { Logo, SocialLinks } from './Brand';
 
 const SHOP_LINKS = [
+  { href: '/collections/best-sellers', label: 'Best Sellers' },
   { href: '/collections', label: 'Shop All Products' },
   { href: '/collections?department=trending', label: 'Trending & TikTok Finds' },
   { href: '/collections?department=home-living', label: 'Home, Kitchen & Decor' },
   { href: '/collections?department=gifts', label: 'Personalised Gifts' },
   { href: '/collections?department=bedding', label: 'Bedding & Doona Sets' },
   { href: '/customize', label: 'Custom Bedding Studio' },
+  { href: '/custom-doona-cover', label: 'Custom Doona Covers' },
   { href: '/size-guide', label: 'Bedding Size Guide' }
 ];
 

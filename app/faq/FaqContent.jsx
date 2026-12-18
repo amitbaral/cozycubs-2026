@@ -5,7 +5,7 @@ export default function FaqContent() {
   return (
     <SiteShell>
       <div style={{ padding: '40px 16px' }}>
-        <FaqSection />
+        <FaqSection headingLevel="h1" />
       </div>
     </SiteShell>
   );

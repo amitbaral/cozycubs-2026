@@ -221,6 +221,7 @@ export default function ProductClient({ id, initialProduct = null, related = [],
                     sizes="(max-width: 800px) 100vw, 50vw"
                     loading="eager"
                     fetchPriority="high"
+                    preload={activeImage === 0} // LCP element: emit <link rel="preload"> in the HTML head
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>

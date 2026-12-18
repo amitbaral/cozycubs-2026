@@ -6,6 +6,7 @@ import SmartImage from './SmartImage';
 const HERO_IMAGE = '/images/hero-doona.webp';
 
 const themes = [
+  ['Best Sellers', 'best-sellers'],
   ['Names', 'personalised-name-doona-covers'],
   ['Photos', 'custom-photo-doona-covers'],
   ['Kids’ drawings', 'kids-artwork-doona-covers'],

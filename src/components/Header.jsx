@@ -7,6 +7,7 @@ import { Logo } from './Brand';
 import { useCart } from '../lib/cartStore';
 
 const NAV_LINKS = [
+  { href: '/collections/best-sellers', label: 'Best Sellers', pill: 'Popular' },
   { href: '/collections?department=bedding', label: 'Bedding' },
   { href: '/collections/custom-photo-doona-covers', label: 'Photo Sets' },
   { href: '/collections/kids-artwork-doona-covers', label: 'Kids’ Art' },

@@ -33,7 +33,8 @@ export function BearCub({ size = 24, strokeWidth = 2, className, style, ...rest 
 export function Logo({ light = false }) {
   return (
     <a href="/" className={`logo${light ? ' logo--light' : ''}`} aria-label="Cozy Cubs Australia home">
-      <img className="logo__img" src="/logo.webp" alt="Cozy Cubs" width="360" height="246" />
+      {/* 2x of the largest displayed size (84px tall); the 360px original was ~4x oversized. */}
+      <img className="logo__img" src="/logo-sm.webp" alt="Cozy Cubs" width="246" height="168" />
       <span className="logo__tag">Home, Gifts &amp;<br />Custom Studio</span>
     </a>
   );

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import SiteShell from '../../../src/components/SiteShell';
 import ProductCardGrid from '../../../src/components/ProductCardGrid';
 import { CATEGORIES, getCategory, productsInCategory } from '../../../src/data/categories';
-import { getProductSummaries } from '../../../src/lib/catalog';
+import { getBestSellerSalesCounts, getProductSummaries } from '../../../src/lib/catalog';
 import { productPath } from '../../../src/lib/productUrl';
 import { SITE_URL } from '../../../src/lib/site';
 
@@ -35,7 +35,11 @@ export default async function CategoryPage({ params }) {
 
   let products = [];
   try {
-    products = productsInCategory(await getProductSummaries(), category);
+    const [summaries, salesCounts] = await Promise.all([
+      getProductSummaries(),
+      category.isBestSellers ? getBestSellerSalesCounts().catch(() => ({})) : Promise.resolve({})
+    ]);
+    products = productsInCategory(summaries, category, salesCounts);
   } catch (err) {
     console.error('Category page: Square fetch failed', err.squareErrors ? JSON.stringify(err.squareErrors) : err);
   }
@@ -119,7 +123,7 @@ export default async function CategoryPage({ params }) {
                 <p style={{ fontWeight: 600, marginBottom: '16px' }}>
                   {products.length} {products.length === 1 ? 'item' : 'items'}
                 </p>
-                <ProductCardGrid products={products} />
+                <ProductCardGrid products={products} showBestSellerBadges={Boolean(category.isBestSellers)} />
               </>
             ) : (
               !category.designerLed && <p>New products are arriving soon. <a href="/collections">Browse all collections</a>.</p>

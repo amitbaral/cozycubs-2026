@@ -1,7 +1,25 @@
 // Theme & department landing pages. Products are matched by category or name.
 import { isBeddingProduct, matchesDepartment } from '../lib/variations';
+import { selectBestSellers } from '../lib/bestsellers';
 
 export const CATEGORIES = [
+  {
+    slug: 'best-sellers',
+    name: 'Best Sellers',
+    title: 'Best Selling Personalised Doona & Quilt Covers Australia',
+    description: 'Shop Cozy Cubs’ most popular custom doona covers and quilt cover sets — family photos, kids’ drawings, personalised names, dinosaurs, sports and more. Cot to Super King.',
+    isBestSellers: true,
+    intro: [
+      'Start with the designs Australian families order most — from custom family photo and kids’ artwork doona covers to personalised name sets in dinosaurs, sports, construction and pets.',
+      'Every Cozy Cubs best seller includes an instant live print preview, 6 selectable reverse backing colours, and all 7 Australian sizes (Cot to Super King) in Premium Polyester or 100% Cotton.'
+    ],
+    match: /.*/,
+    faqs: [
+      ['What is Cozy Cubs’ most popular product?', 'Our Custom Photo and Kids’ Artwork Doona Cover Sets — along with personalised name kids’ bedding in dinosaurs, sports, construction and pet themes — are our top sellers across Australia.'],
+      ['Can I add my child’s name to any best seller?', 'Yes! Open any design in the online designer to add a name, pick from 14 fonts and 6 reverse backing colours, and see a live print preview before you order.'],
+      ['Do best sellers come in both 100% Cotton and Premium Polyester?', 'Yes. Every bedding set is available in soft, vibrant Premium Polyester or breathable 100% Cotton across Cot, Single, King Single, Double, Queen, King and Super King.']
+    ]
+  },
   {
     slug: 'trending-tiktok-finds',
     name: 'Trending & TikTok Finds',
@@ -201,10 +219,11 @@ export const CATEGORIES = [
     slug: 'christmas-quilt-covers',
     name: 'Christmas Quilt Covers',
     title: 'Christmas Quilt Covers & Festive Doona Covers',
-    description: 'Festive Christmas quilt cover sets and personalised doona covers. Made to order, so order early: allow 3\u20134 weeks for delivery in Australia.',
+    description: 'Festive Christmas quilt cover sets and personalised doona covers, made to order in Australia. Allow 3\u20134 weeks: order by late November for Christmas delivery.',
     intro: [
       'Bring the festive season into the bedroom with Christmas quilt cover sets, or personalise one as a gift with a name.',
-      'Every set is made to order. Please allow 3\u20134 weeks for production and delivery, so order early for Christmas.'
+      // Stays true all year: no "order early" promise once the Christmas cut-off has passed.
+      'Every set is made to order and takes 3\u20134 weeks to arrive. For delivery before Christmas, order by late November. December orders usually arrive in January.'
     ],
     match: /christmas|xmas|festive|santa|reindeer|snowman/i,
     faqs: [
@@ -243,8 +262,11 @@ export const CATEGORIES = [
 
 export const getCategory = (slug) => CATEGORIES.find((c) => c.slug === slug) || null;
 
-export function productsInCategory(products, category) {
+export function productsInCategory(products, category, salesCounts = {}) {
   if (!category) return [];
+  if (category.isBestSellers) {
+    return selectBestSellers(products, { limit: 36, diverse: false, salesCounts });
+  }
   if (category.departmentId) {
     const byDept = products.filter((p) => matchesDepartment(p, category.departmentId));
     if (byDept.length > 0) return byDept;
@@ -259,7 +281,7 @@ export function primaryCategory(product) {
       || CATEGORIES.find((c) => c.slug === 'trending-tiktok-finds')
       || null;
   }
-  return CATEGORIES.find((c) => !c.designerLed && !c.isReadyMadeCategory && c.slug !== 'personalised-name-doona-covers' && c.match.test(product.name || ''))
-    || CATEGORIES.find((c) => c.match.test(product.name || ''))
+  return CATEGORIES.find((c) => !c.isBestSellers && !c.designerLed && !c.isReadyMadeCategory && c.slug !== 'personalised-name-doona-covers' && c.match.test(product.name || ''))
+    || CATEGORIES.find((c) => !c.isBestSellers && c.match.test(product.name || ''))
     || null;
 }

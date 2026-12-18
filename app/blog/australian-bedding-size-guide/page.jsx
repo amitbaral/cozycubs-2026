@@ -22,6 +22,8 @@ export default function SizeGuideArticlePage() {
     headline: 'Ultimate Australian Bedding Size Guide: Single to Super King',
     description: 'Complete guide to standard Australian quilt cover dimensions and bedding sizing tips.',
     url: `${SITE_URL}/blog/australian-bedding-size-guide`,
+    mainEntityOfPage: `${SITE_URL}/blog/australian-bedding-size-guide`,
+    image: `${SITE_URL}/images/hero-doona.webp`,
     datePublished: '2026-08-28',
     dateModified: '2026-08-28',
     author: {

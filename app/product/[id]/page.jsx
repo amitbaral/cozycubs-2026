@@ -12,7 +12,7 @@ import { SITE_URL } from '../../../src/lib/site';
 function plainDescription(product) {
   const lines = (product.description || '')
     .split(/\r?\n/)
-    .map((l) => l.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim())
+    .map((l) => l.replace(/\p{Extended_Pictographic}|\u{FE0F}/gu, '').trim())
     .filter((l) => l && !/^(specifications|company overview|place of origin|q:\s|a:\s)/i.test(l));
   if (lines[0]?.toLowerCase() === product.name.toLowerCase()) lines.shift();
   return lines.join(' ').replace(/\s{2,}/g, ' ').trim();
@@ -125,7 +125,7 @@ export default async function ProductPage({ params }) {
     image: product.imageUrls.length ? product.imageUrls : undefined,
     sku: product.id,
     url,
-    brand: { '@type': 'Brand', name: 'Cozy Cubs' },
+    brand: { '@type': 'Brand', name: 'Cozy Cubs Australia' }, // must match g:brand in the Merchant feed
     category: isBeddingProduct(product)
       ? 'Home & Garden > Linens & Bedding > Bedding > Duvet Covers'
       : 'Home & Garden',

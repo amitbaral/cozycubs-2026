@@ -9,6 +9,7 @@ import { useSquareProducts, useInfiniteScroll } from '../lib/useSquareProducts';
 import { productPath } from '../lib/productUrl';
 import { CATEGORIES } from '../data/categories';
 import { DEPARTMENTS, classifyProduct, getGeneralVariations, isBeddingProduct, matchesDepartment } from '../lib/variations';
+import { getBestSellerBadge, sortProducts } from '../lib/bestsellers';
 import { addCartItem } from '../lib/cartStore';
 
 const PAGE_STEP = 12;
@@ -31,6 +32,7 @@ export default function Catalog({
   const [internalDept, setInternalDept] = useState('all');
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('popular');
   const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const sentinelRef = useRef(null);
 
@@ -107,13 +109,18 @@ export default function Catalog({
     return 'Custom Designs';
   };
 
-  const filteredProducts = products.filter((p) => {
-    const query = searchQuery.trim().toLowerCase();
-    const deptMatch = matchesDepartment(p, activeDepartment);
-    const categoryMatch = activeCategory === 'All' || getProductCategory(p) === activeCategory;
-    const searchMatch = !query || (p.name || '').toLowerCase().includes(query) || (p.description && p.description.toLowerCase().includes(query));
-    return deptMatch && categoryMatch && searchMatch;
-  });
+  const filteredProducts = sortProducts(
+    products.filter((p) => {
+      const query = searchQuery.trim().toLowerCase();
+      const deptMatch = matchesDepartment(p, activeDepartment);
+      const categoryMatch = activeCategory === 'All' || getProductCategory(p) === activeCategory;
+      const searchMatch = !query || (p.name || '').toLowerCase().includes(query) || (p.description && p.description.toLowerCase().includes(query));
+      return deptMatch && categoryMatch && searchMatch;
+    }),
+    sortBy
+  );
+
+  const showPopularBadges = sortBy === 'popular' && activeCategory === 'All' && !searchQuery.trim();
 
   const displayedProducts = filteredProducts.slice(0, visibleCount);
   const canShowMore = displayedProducts.length < filteredProducts.length || hasMore;
@@ -164,25 +171,38 @@ export default function Catalog({
             <h2 className="section-title">{currentDeptInfo.label}</h2>
             <p className="section-text" style={{ maxWidth: '620px' }}>{currentDeptInfo.description}</p>
           </div>
-          <div style={{ position: 'relative', width: '100%', maxWidth: '360px' }}>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(PAGE_STEP); }}
-              placeholder="Search products & designs..."
-              aria-label="Search products and designs"
-              style={{
-                width: '100%',
-                padding: '15px 20px 15px 48px',
-                borderRadius: '999px',
-                border: '1.5px solid var(--line)',
-                fontSize: '0.95rem',
-                outline: 'none',
-                background: '#FFFFFF',
-                color: 'var(--navy)'
-              }}
-            />
-            <Search size={19} style={{ position: 'absolute', left: '18px', top: '50%', transform: 'translateY(-50%)', color: 'var(--plum)' }} />
+          <div className="catalog-controls">
+            <div style={{ position: 'relative', flex: '1 1 240px', minWidth: '210px' }}>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(PAGE_STEP); }}
+                placeholder="Search products & designs..."
+                aria-label="Search products and designs"
+                style={{
+                  width: '100%',
+                  padding: '15px 20px 15px 48px',
+                  borderRadius: '999px',
+                  border: '1.5px solid var(--line)',
+                  fontSize: '0.95rem',
+                  outline: 'none',
+                  background: '#FFFFFF',
+                  color: 'var(--navy)'
+                }}
+              />
+              <Search size={19} style={{ position: 'absolute', left: '18px', top: '50%', transform: 'translateY(-50%)', color: 'var(--plum)' }} />
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => { setSortBy(e.target.value); setVisibleCount(PAGE_STEP); }}
+              aria-label="Sort products"
+              className="catalog-sort"
+            >
+              <option value="popular">Sort: Most Popular</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="newest">Newest Arrivals</option>
+            </select>
           </div>
         </div>
 
@@ -250,30 +270,34 @@ export default function Catalog({
         {!loading && !error && (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: '26px' }}>
-              {displayedProducts.map((product) => {
+              {displayedProducts.map((product, index) => {
                 const displayImage = product.previewUrl || 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80';
                 const bedding = isBeddingProduct(product);
                 const vars = !bedding ? getGeneralVariations(product.variations) : [];
                 const hasMultipleVars = vars.length > 1;
-                const badgeLabel = getProductCategory(product);
+                const popularBadge = showPopularBadges && index < 6 ? getBestSellerBadge(product, index) : null;
+                const badgeLabel = popularBadge || getProductCategory(product);
                 const href = productPath(product);
 
                 return (
                   <article key={product.id} className="product-card">
                     <a href={href} className="product-card__img" aria-label={`View details for ${product.name}`} style={{ display: 'block' }}>
                       <SmartImage src={displayImage} alt={product.name} width={384} height={384} />
-                      <span style={{
-                        position: 'absolute',
-                        top: '14px',
-                        left: '14px',
-                        background: bedding ? '#FFFFFF' : 'var(--navy)',
-                        color: bedding ? 'var(--plum)' : '#FFFFFF',
-                        fontSize: '0.73rem',
-                        fontWeight: 700,
-                        padding: '5px 12px',
-                        borderRadius: '999px',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
-                      }}>
+                      <span
+                        className={popularBadge ? `bestseller-badge${index === 0 ? ' bestseller-badge--top' : ''}` : undefined}
+                        style={popularBadge ? undefined : {
+                          position: 'absolute',
+                          top: '14px',
+                          left: '14px',
+                          background: bedding ? '#FFFFFF' : 'var(--navy)',
+                          color: bedding ? 'var(--plum)' : '#FFFFFF',
+                          fontSize: '0.73rem',
+                          fontWeight: 700,
+                          padding: '5px 12px',
+                          borderRadius: '999px',
+                          boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
+                        }}
+                      >
                         {badgeLabel}
                       </span>
                     </a>

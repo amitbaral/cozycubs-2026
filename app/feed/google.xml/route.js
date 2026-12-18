@@ -3,6 +3,8 @@ import { fetchProductPage } from '../../../src/lib/catalog';
 import { productPath } from '../../../src/lib/productUrl';
 import { SITE_URL } from '../../../src/lib/site';
 import { isBeddingProduct } from '../../../src/lib/variations';
+// Same values as the product page JSON-LD, so Merchant Center sees no shipping mismatch.
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../../../src/lib/pricing';
 
 // Google Merchant Center product feed (RSS 2.0 + g: namespace), fetched daily by Merchant Center.
 export const dynamic = 'force-dynamic';
@@ -22,7 +24,7 @@ function esc(value = '') {
 function cleanDescription(product) {
   const lines = (product.description || '')
     .split(/\r?\n/)
-    .map((l) => l.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim())
+    .map((l) => l.replace(/\p{Extended_Pictographic}|\u{FE0F}/gu, '').trim())
     .filter(Boolean);
   if (lines[0]?.toLowerCase() === product.name.toLowerCase()) lines.shift();
   const text = lines.join(' ').replace(/\s{2,}/g, ' ').trim();
@@ -48,6 +50,7 @@ function itemXml({ id, title, description, link, images, price, bedding }) {
 <g:availability>in_stock</g:availability>
 <g:condition>new</g:condition>
 <g:price>${price.toFixed(2)} AUD</g:price>
+<g:shipping><g:country>AU</g:country><g:price>${(price >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE).toFixed(2)} AUD</g:price><g:min_handling_time>14</g:min_handling_time><g:max_handling_time>21</g:max_handling_time><g:min_transit_time>2</g:min_transit_time><g:max_transit_time>7</g:max_transit_time></g:shipping>
 <g:brand>${esc(BRAND)}</g:brand>
 <g:identifier_exists>no</g:identifier_exists>${bedding ? `
 <g:google_product_category>Home &amp; Garden &gt; Linens &amp; Bedding &gt; Bedding &gt; Duvet Covers</g:google_product_category>
@@ -76,7 +79,7 @@ const allProducts = unstable_cache(async () => {
     cursor = page.nextCursor;
   } while (cursor);
   return all;
-}, ['google-feed-products-v3'], { revalidate: 3600, tags: ['square-catalog'] });
+}, ['google-feed-products-v4'], { revalidate: 3600, tags: ['square-catalog'] });
 
 export async function GET() {
   let products;

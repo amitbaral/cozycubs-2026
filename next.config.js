@@ -26,6 +26,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Browsers and crawlers request /favicon.ico regardless of the <link rel="icon">; avoid a 404.
+      { source: '/favicon.ico', destination: '/favicon.svg', permanent: true },
       {
         source: '/policies/privacy-policy',
         destination: '/privacy',

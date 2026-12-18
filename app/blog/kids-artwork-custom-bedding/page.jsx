@@ -22,6 +22,8 @@ export default function ArtworkArticlePage() {
     headline: 'Transforming Kids Artwork & Drawings into Custom Bedding',
     description: 'How to capture, upload, and print your child\u2019s drawings onto a keepsake quilt cover.',
     url: `${SITE_URL}/blog/kids-artwork-custom-bedding`,
+    mainEntityOfPage: `${SITE_URL}/blog/kids-artwork-custom-bedding`,
+    image: `${SITE_URL}/images/hero-doona.webp`,
     datePublished: '2026-08-20',
     dateModified: '2026-08-20',
     author: {
