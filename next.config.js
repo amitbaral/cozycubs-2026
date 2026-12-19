@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { IMAGE_HOSTS } from './src/lib/imageHosts.js';
+
+// Old Shopify URLs (/products/<handle>, /pages/..., /policies/...) mapped to their new pages.
+// Built from the Search Console "Not found (404)" export by matching handles to the live sitemap.
+const LEGACY_REDIRECTS = JSON.parse(readFileSync(new URL('./src/data/legacyRedirects.json', import.meta.url), 'utf8'));
 
 // script-src/connect-src/frame-src are deliberately not restricted here: Square's card form and bank 3-D Secure
 // challenges load from third-party origins, and a too-tight policy would silently block payments.
@@ -38,6 +43,12 @@ const nextConfig = {
         destination: '/terms',
         permanent: true,
       },
+      ...Object.entries(LEGACY_REDIRECTS).map(([source, destination]) => ({ source, destination, permanent: true })),
+      // Shopify also linked products under a collection; and any old product handle not in the map lands on the shop.
+      { source: '/collections/:c/products/:handle', destination: '/products/:handle', permanent: true },
+      { source: '/products/:handle', destination: '/collections', permanent: true },
+      { source: '/pages/:slug', destination: '/', permanent: true },
+      { source: '/policies/:slug', destination: '/', permanent: true },
     ];
   },
 };
