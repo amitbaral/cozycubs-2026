@@ -44,3 +44,12 @@ test('totals are exact to the cent', () => {
   assert.equal(totals.discountAmount, 10);
   assert.equal(totals.total, 104.99);
 });
+
+test('white backing is free, every other backing colour adds the surcharge, unknown names fall back to white', async () => {
+  const { BACKING_COLORS, BACKING_SURCHARGE, resolveBacking } = await import('../src/data/sampleData.js');
+  assert.equal(BACKING_SURCHARGE, 10);
+  assert.equal(resolveBacking('Warm Crisp White').surcharge, 0);
+  for (const c of BACKING_COLORS.slice(1)) assert.equal(resolveBacking(c.name).surcharge, 10);
+  assert.equal(resolveBacking('Free Gold').name, 'Warm Crisp White');
+  assert.equal(calculateTotals(items(51 + resolveBacking('Deep Coast Navy').surcharge)).total, 76);
+});

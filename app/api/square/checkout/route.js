@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { SquareError } from 'square';
 import { calculateTotals, getDiscountLabel, normalizePromoCode } from '../../../../src/lib/pricing';
 import { parseVariation } from '../../../../src/lib/variations';
-import { AU_BED_SIZES, FABRIC_OPTIONS } from '../../../../src/data/sampleData';
+import { AU_BED_SIZES, FABRIC_OPTIONS, resolveBacking } from '../../../../src/data/sampleData';
 import { getSquareClient, getLocationId, findOrCreateCustomer, findDiscountByCode } from '../../../../src/lib/square';
 import { sendEmail, orderCustomerEmail, orderBusinessEmail, orderProductionEmail, BUSINESS_EMAIL, PRODUCTION_EMAIL } from '../../../../src/lib/email';
 import { clean, clientIp, isRateLimited, jsonError, readJson, EMAIL_PATTERN } from '../../../../src/lib/forms';
@@ -86,7 +86,16 @@ export async function POST(request) {
       if (!data || cents == null || data.priceMoney.currency !== 'AUD') {
         return jsonError('One of the items in your cart is no longer available.');
       }
-      item.price = Number(cents) / 100;
+      item.catalogPrice = Number(cents) / 100;
+      // Backing price is decided here from the known colour list, not from anything the browser sent.
+      if (item.backingColor) {
+        const backing = resolveBacking(item.backingColor);
+        item.backingColor = backing.name;
+        item.backingSurcharge = backing.surcharge || 0;
+      } else {
+        item.backingSurcharge = 0;
+      }
+      item.price = item.catalogPrice + item.backingSurcharge;
       const parsed = parseVariation(data.name);
       item.isDoona = Boolean(parsed) || /doona|quilt|duvet/i.test(item.patternName);
       if (parsed) {
@@ -170,7 +179,12 @@ export async function POST(request) {
             item.customText && `Name: "${item.customText}"${item.font ? ` (${item.font})` : ''}${item.textPlacement ? ` [${item.textPlacement}]` : ''}`,
             item.artworkUrl && `Artwork: ${item.artworkUrl}`
           ].filter(Boolean).join(', ')
-        })),
+        })).concat(orderItems.filter((item) => item.backingSurcharge > 0).map((item) => ({
+          name: `Coloured backing: ${item.backingColor}`,
+          quantity: '1',
+          note: `For: ${item.patternName}`,
+          basePriceMoney: { amount: toCents(item.backingSurcharge), currency: 'AUD' }
+        }))),
         discounts: totals.discountAmount > 0 ? [{
           uid: 'promo',
           name: `${discount?.name} (${getDiscountLabel(discount)})`,

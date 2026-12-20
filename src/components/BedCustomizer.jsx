@@ -6,7 +6,7 @@ import { Upload, ShoppingBag, Search, RotateCcw, Move, Check, AlertTriangle, Che
 import { BearCub } from './Brand';
 import SmartImage from './SmartImage';
 import { IMAGE_HOSTS } from '../lib/imageHosts';
-import { AU_BED_SIZES, FABRIC_OPTIONS, BACKING_COLORS, FONTS_LIST } from '../data/sampleData';
+import { AU_BED_SIZES, FABRIC_OPTIONS, BACKING_COLORS, BACKING_SURCHARGE, FONTS_LIST } from '../data/sampleData';
 import { getVariationOptions, CUSTOM_PHOTO_ITEM_ID, isBeddingProduct } from '../lib/variations';
 import { useSquareProducts, useInfiniteScroll } from '../lib/useSquareProducts';
 
@@ -260,7 +260,8 @@ export default function BedCustomizer({ onAddToCart, customizerRef, onOpenSizeGu
     || options.fabrics[0]
     || FABRIC_OPTIONS.find((f) => f.id === fabricId);
   const variation = options.find(selectedSize.id, selectedFabric.id);
-  const totalPrice = variation?.priceAUD ?? null;
+  const backingExtra = selectedBacking.surcharge || 0;
+  const totalPrice = variation?.priceAUD != null ? variation.priceAUD + backingExtra : null;
 
   const { w: doonaW, l: doonaL } = parseDimensions(selectedSize.dimensions);
   const imageSrc = customImage || selectedPattern.previewUrl;
@@ -353,7 +354,8 @@ export default function BedCustomizer({ onAddToCart, customizerRef, onOpenSizeGu
       size: selectedSize.name,
       dimensions: selectedSize.dimensions,
       fabric: selectedFabric.name,
-      price: variation.priceAUD,
+      price: variation.priceAUD + backingExtra,
+      backingSurcharge: backingExtra,
       pillowcases: selectedSize.pillowcases
     });
   };
@@ -620,6 +622,7 @@ export default function BedCustomizer({ onAddToCart, customizerRef, onOpenSizeGu
             >
               <p style={{ fontSize: '0.88rem', marginBottom: '12px' }}>
                 The plain reverse side. You&apos;ll see it where the cover folds back at the top.
+                White is included; other colours are +${BACKING_SURCHARGE}.
               </p>
               <div className="choice-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
                 {BACKING_COLORS.map((color) => (
@@ -630,7 +633,10 @@ export default function BedCustomizer({ onAddToCart, customizerRef, onOpenSizeGu
                     style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 600, fontSize: '0.88rem' }}
                   >
                     <span style={{ width: '26px', height: '26px', borderRadius: '50%', background: color.hex, border: '1px solid var(--line)', flexShrink: 0 }} />
-                    {color.name}
+                    <span style={{ flex: 1, textAlign: 'left' }}>{color.name}</span>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--plum)', whiteSpace: 'nowrap' }}>
+                      {color.surcharge ? `+$${color.surcharge}` : 'Free'}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -703,7 +709,7 @@ export default function BedCustomizer({ onAddToCart, customizerRef, onOpenSizeGu
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px', marginBottom: '14px' }}>
                 <div style={{ fontSize: '0.85rem', lineHeight: 1.5 }}>
                   <div>{selectedSize.name} set · {selectedFabric.name}</div>
-                  <div>{selectedBacking.name} backing{design.text ? ` · “${design.text}”` : ''}</div>
+                  <div>{selectedBacking.name} backing{backingExtra ? ` (+$${backingExtra})` : ''}{design.text ? ` · “${design.text}”` : ''}</div>
                 </div>
                 <div style={{ fontFamily: 'var(--heading)', fontSize: '2rem', fontWeight: 700, color: 'var(--navy)', lineHeight: 1 }}>
                   {totalPrice != null ? `$${totalPrice}` : '—'}

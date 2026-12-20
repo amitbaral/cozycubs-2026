@@ -26,14 +26,21 @@ export const FABRIC_OPTIONS = [
   }
 ];
 
+// White is included; any other backing colour adds BACKING_SURCHARGE to the set (charged at checkout too).
+export const BACKING_SURCHARGE = 10;
 export const BACKING_COLORS = [
-  { id: 'linen_white', name: 'Warm Crisp White', hex: '#FAF8F5', border: '#E2E8F0' },
-  { id: 'charcoal', name: 'Midnight Charcoal', hex: '#1E293B', border: '#334155' },
-  { id: 'sage', name: 'Aussie Sage Green', hex: '#879883', border: '#64748B' },
-  { id: 'terracotta', name: 'Outback Terracotta', hex: '#C86D51', border: '#94A3B8' },
-  { id: 'dusty_pink', name: 'Blush Dusty Pink', hex: '#E8B4B8', border: '#CBD5E1' },
-  { id: 'navy', name: 'Deep Coast Navy', hex: '#1E3A8A', border: '#3B82F6' }
+  { id: 'linen_white', name: 'Warm Crisp White', hex: '#FAF8F5', border: '#E2E8F0', surcharge: 0 },
+  { id: 'charcoal', name: 'Midnight Charcoal', hex: '#1E293B', border: '#334155', surcharge: BACKING_SURCHARGE },
+  { id: 'sage', name: 'Aussie Sage Green', hex: '#879883', border: '#64748B', surcharge: BACKING_SURCHARGE },
+  { id: 'terracotta', name: 'Outback Terracotta', hex: '#C86D51', border: '#94A3B8', surcharge: BACKING_SURCHARGE },
+  { id: 'dusty_pink', name: 'Blush Dusty Pink', hex: '#E8B4B8', border: '#CBD5E1', surcharge: BACKING_SURCHARGE },
+  { id: 'navy', name: 'Deep Coast Navy', hex: '#1E3A8A', border: '#3B82F6', surcharge: BACKING_SURCHARGE }
 ];
+
+/** The default (free) backing for unknown or missing names, so a made-up name can't skip the charge. */
+export function resolveBacking(name) {
+  return BACKING_COLORS.find((c) => c.name === name) || BACKING_COLORS[0];
+}
 
 export const SAMPLE_PATTERNS = [
   {
