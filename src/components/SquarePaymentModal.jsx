@@ -41,16 +41,20 @@ export default function SquarePaymentModal({ isOpen, onClose, cartItems = [], di
   const [squareConfig, setSquareConfig] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [cardReady, setCardReady] = useState(false);
+  const [applePayReady, setApplePayReady] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [customer, setCustomer] = useState(EMPTY_CUSTOMER);
   const [receipt, setReceipt] = useState(null);
   const cardRef = useRef(null);
+  const applePayRef = useRef(null);
+  const formRef = useRef(null);
   const idempotencyKeyRef = useRef(null);
   // Kept after a retryable failure so the retry is an identical request Square can dedupe.
   const pendingTokenRef = useRef(null);
 
   const totals = calculateTotals(cartItems, discount);
+  const totalAmount = totals.total.toFixed(2);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -102,42 +106,89 @@ export default function SquarePaymentModal({ isOpen, onClose, cartItems = [], di
     };
   }, [isOpen, squareConfig, step]);
 
+  useEffect(() => {
+    if (!isOpen || !squareConfig || step !== 'checkout' || Number(totalAmount) <= 0) return;
+
+    let cancelled = false;
+    let applePay;
+
+    loadSquareSdk(squareConfig.environment)
+      .then(async (Square) => {
+        if (cancelled) return;
+        const payments = Square.payments(squareConfig.appId, squareConfig.locationId);
+        const paymentRequest = payments.paymentRequest({
+          countryCode: 'AU',
+          currencyCode: 'AUD',
+          total: { amount: totalAmount, label: 'Cozy Cubs Australia' }
+        });
+        applePay = await payments.applePay(paymentRequest);
+        if (cancelled) return applePay.destroy();
+        applePayRef.current = applePay;
+        setApplePayReady(true);
+      })
+      .catch((err) => {
+        console.info('Apple Pay is not available:', err?.message);
+      });
+
+    return () => {
+      cancelled = true;
+      applePayRef.current = null;
+      setApplePayReady(false);
+      applePay?.destroy();
+    };
+  }, [isOpen, squareConfig, step, totalAmount]);
+
   if (!isOpen) return null;
 
-  const handlePaymentSubmit = async (e) => {
+  const tokenizeCard = () => {
+    const [givenName, ...otherNames] = customer.name.trim().split(/\s+/);
+    return cardRef.current.tokenize({
+      amount: totalAmount,
+      currencyCode: 'AUD',
+      intent: 'CHARGE',
+      customerInitiated: true,
+      sellerKeyedIn: false,
+      billingContact: {
+        givenName,
+        familyName: otherNames.join(' ') || undefined,
+        email: customer.email,
+        addressLines: [customer.address],
+        city: customer.city,
+        state: customer.state,
+        postalCode: customer.postcode,
+        countryCode: 'AU'
+      }
+    });
+  };
+
+  const handlePaymentSubmit = (e) => {
     e.preventDefault();
     if (isSubmitting) return;
     if (!cardRef.current) {
       setErrorMessage('The payment form is still loading. Please wait a moment.');
       return;
     }
+    submitPayment(tokenizeCard, 'Please check your card details and try again.');
+  };
 
-    setIsSubmitting(true);
-    setErrorMessage('');
+  const handleApplePayClick = (e) => {
+    e.preventDefault();
+    if (isSubmitting || !applePayRef.current || !formRef.current?.reportValidity()) return;
+    submitPayment(() => applePayRef.current.tokenize(), 'Apple Pay could not be completed. Please try again or pay by card.');
+  };
 
+  const submitPayment = async (tokenize, tokenizeErrorMessage) => {
     let tokenResult = pendingTokenRef.current;
     try {
-      if (!tokenResult) {
-        const [givenName, ...otherNames] = customer.name.trim().split(/\s+/);
-        tokenResult = await cardRef.current.tokenize({
-          amount: totals.total.toFixed(2),
-          currencyCode: 'AUD',
-          intent: 'CHARGE',
-          customerInitiated: true,
-          sellerKeyedIn: false,
-          billingContact: {
-            givenName,
-            familyName: otherNames.join(' ') || undefined,
-            email: customer.email,
-            addressLines: [customer.address],
-            city: customer.city,
-            state: customer.state,
-            postalCode: customer.postcode,
-            countryCode: 'AU'
-          }
-        });
+      const tokenPromise = tokenResult ? null : tokenize();
+      setIsSubmitting(true);
+      setErrorMessage('');
+
+      if (tokenPromise) {
+        tokenResult = await tokenPromise;
+        if (tokenResult.status === 'Cancel') return;
         if (tokenResult.status !== 'OK') {
-          setErrorMessage(tokenResult.errors?.[0]?.message || 'Please check your card details and try again.');
+          setErrorMessage(tokenResult.errors?.[0]?.message || tokenizeErrorMessage);
           return;
         }
       }
@@ -356,7 +407,7 @@ export default function SquarePaymentModal({ isOpen, onClose, cartItems = [], di
           )}
 
           {step === 'checkout' && (
-            <form onSubmit={handlePaymentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <form ref={formRef} onSubmit={handlePaymentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {(errorMessage || loadError) && (
                 <div style={{
                   padding: '12px 16px',
@@ -494,6 +545,21 @@ export default function SquarePaymentModal({ isOpen, onClose, cartItems = [], di
                   2. Payment Details
                 </h4>
 
+                {applePayReady && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleApplePayClick}
+                      disabled={isSubmitting}
+                      aria-label="Pay with Apple Pay"
+                      style={applePayButtonStyle}
+                    />
+                    <div style={{ textAlign: 'center', fontSize: '0.8rem', color: '#6B7590', margin: '12px 0' }}>
+                      or pay by card
+                    </div>
+                  </>
+                )}
+
                 {/* Square injects its PCI-compliant card iframe here */}
                 <div id={CARD_CONTAINER_ID} style={{ minHeight: '90px' }} />
                 {!cardReady && !loadError && (
@@ -525,7 +591,7 @@ export default function SquarePaymentModal({ isOpen, onClose, cartItems = [], di
                   gap: '8px'
                 }}
               >
-                {isSubmitting ? 'Verifying card...' : <>Pay {formatMoney(totals.total)} AUD with Square <ArrowRight size={18} /></>}
+                {isSubmitting ? 'Verifying payment...' : <>Pay {formatMoney(totals.total)} AUD with Square <ArrowRight size={18} /></>}
               </button>
 
               <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#6B7590', display: 'flex', justifyContent: 'center', gap: '14px' }}>
@@ -540,6 +606,16 @@ export default function SquarePaymentModal({ isOpen, onClose, cartItems = [], di
     </div>
   );
 }
+
+const applePayButtonStyle = {
+  WebkitAppearance: '-apple-pay-button',
+  appearance: '-apple-pay-button',
+  display: 'block',
+  width: '100%',
+  height: '48px',
+  borderRadius: '14px',
+  cursor: 'pointer'
+};
 
 const inputStyle = {
   width: '100%',

@@ -29,6 +29,14 @@ const nextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  async rewrites() {
+    return [
+      {
+        source: '/.well-known/apple-developer-merchantid-domain-association',
+        destination: 'https://app.squareup.com/digital-wallets/apple-pay/apple-developer-merchantid-domain-association'
+      }
+    ];
+  },
   async redirects() {
     return [
       // Browsers and crawlers request /favicon.ico regardless of the <link rel="icon">; avoid a 404.
