@@ -3,7 +3,7 @@ import { SITE_URL } from './site';
 
 const FROM = process.env.EMAIL_FROM || 'Cozy Cubs Australia <info@cozycubs.au>';
 export const BUSINESS_EMAIL = process.env.BUSINESS_EMAIL || 'info@cozycubs.au';
-// Receives a production sheet (no prices) for orders containing doona cover sets.
+// The printer: receives the artwork and print specs (no customer details or prices) for doona cover sets.
 export const PRODUCTION_EMAIL = process.env.PRODUCTION_EMAIL || '85794983@qq.com';
 
 let resend;
@@ -38,14 +38,20 @@ ${body}
 }
 
 // Never throws: a mail outage must not fail a payment that already went through.
-export async function sendEmail({ to, subject, html, replyTo, headers }) {
+export async function sendEmail({ to, subject, html, replyTo, headers, attachments }) {
   const client = getResend();
   if (!client) {
     console.error('Email not sent: RESEND_API_KEY is not configured', { subject });
     return { ok: false, error: 'not_configured' };
   }
   try {
-    const { error } = await client.emails.send({ from: FROM, to, subject, html, replyTo, headers: headers || undefined });
+    const message = { from: FROM, to, subject, html, replyTo, headers: headers || undefined };
+    let { error } = await client.emails.send(attachments?.length ? { ...message, attachments } : message);
+    // The email matters more than its images, so a rejected message is retried without them.
+    if (error && attachments?.length && error.statusCode >= 400 && error.statusCode < 500) {
+      console.error('Resend rejected an email with attachments, retrying without them:', error);
+      ({ error } = await client.emails.send(message));
+    }
     if (error) {
       console.error('Resend error:', error);
       return { ok: false, error: error.message };
@@ -57,20 +63,23 @@ export async function sendEmail({ to, subject, html, replyTo, headers }) {
   }
 }
 
-function itemRows(items, { showPrice = true } = {}) {
+function itemSpecs(item) {
+  const specLine = item.size && item.fabric
+    ? `${escapeHtml(item.size)} · ${escapeHtml(item.fabric)}`
+    : item.variationName ? `Option: ${escapeHtml(item.variationName)}` : '';
+  return [
+    specLine,
+    item.backingColor && `Backing: ${escapeHtml(item.backingColor)}`,
+    item.customText && `Name: “${escapeHtml(item.customText)}”${item.font ? ` (${escapeHtml(item.font)})` : ''}${item.textPlacement ? ` – ${escapeHtml(item.textPlacement)}` : ''}`
+  ].filter(Boolean).join('<br>');
+}
+
+function itemRows(items) {
   return items.map((item) => {
-    const specLine = item.size && item.fabric
-      ? `${escapeHtml(item.size)} · ${escapeHtml(item.fabric)}`
-      : item.variationName ? `Option: ${escapeHtml(item.variationName)}` : '';
-    const details = [
-      specLine,
-      item.backingColor && `Backing: ${escapeHtml(item.backingColor)}`,
-      item.customText && `Name: “${escapeHtml(item.customText)}”${item.font ? ` (${escapeHtml(item.font)})` : ''}${item.textPlacement ? ` – ${escapeHtml(item.textPlacement)}` : ''}`,
-      !showPrice && item.artworkUrl && `Artwork: <a href="${escapeHtml(item.artworkUrl)}">download print file</a>`
-    ].filter(Boolean).join('<br>');
+    const details = itemSpecs(item);
     return `<tr>
 <td style="padding:10px 0;border-bottom:1px solid #E6E1EA"><strong style="color:#002169">${escapeHtml(item.patternName)}</strong>${details ? `<br><span style="font-size:13px">${details}</span>` : ''}</td>
-${showPrice ? `<td style="padding:10px 0;border-bottom:1px solid #E6E1EA;text-align:right;vertical-align:top;white-space:nowrap">${money(item.price)}</td>` : ''}
+<td style="padding:10px 0;border-bottom:1px solid #E6E1EA;text-align:right;vertical-align:top;white-space:nowrap">${money(item.price)}</td>
 </tr>`;
   }).join('');
 }
@@ -123,15 +132,20 @@ ${artwork ? `<h2 style="font-size:16px;color:#002169;margin:20px 0 6px">Print fi
   return layout('New order received', body);
 }
 
-export function orderProductionEmail({ buyer, items, orderId }) {
+// Goes to an outside printer, so it must never include the customer's details or our prices.
+export function orderProductionEmail({ items, orderId }) {
+  const rows = items.map((item) => {
+    const imageUrl = item.artworkUrl || item.productImageUrl;
+    return `<p style="margin:16px 0;padding:14px 16px;background:#F7F4F7;border-radius:10px">${itemSpecs(item)}${imageUrl ? `<br><a href="${escapeHtml(imageUrl)}">Download full-size image</a>` : ''}</p>`;
+  }).join('');
   const body = `
-<p><strong>New doona cover order</strong> – ${items.length} item${items.length === 1 ? '' : 's'} to produce.</p>
-<p style="font-size:13px">Order reference: <strong>${escapeHtml(orderId)}</strong></p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0">${itemRows(items, { showPrice: false })}</table>
-<h2 style="font-size:16px;color:#002169;margin:20px 0 6px">Ship to</h2>
-<p style="margin:0">${addressBlock(buyer)}<br>${escapeHtml(buyer.email)}${buyer.phone ? `<br>${escapeHtml(buyer.phone)}` : ''}</p>
-<p>Please reply to this email with any questions or tracking details.</p>`;
-  return layout('Production order', body);
+<p>Hi,</p>
+<p>Please find attached the image${items.length === 1 ? '' : 's'} for a new doona cover order. Could you please <strong>send us a quote</strong> and get it <strong>ready for production</strong>?</p>
+${rows}
+<p style="font-size:13px;color:#6B7590">Our reference: ${escapeHtml(orderId)}</p>
+<p>Just reply to this email with your quote or any questions.</p>
+<p>Thank you,<br>Cozy Cubs Australia</p>`;
+  return layout('Quote request – doona cover', body);
 }
 
 export function simpleEmail(title, paragraphs) {

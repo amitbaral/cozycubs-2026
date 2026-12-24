@@ -5,6 +5,7 @@ import { parseVariation } from '../../../../src/lib/variations';
 import { AU_BED_SIZES, FABRIC_OPTIONS, resolveBacking } from '../../../../src/data/sampleData';
 import { getSquareClient, getLocationId, findOrCreateCustomer, findDiscountByCode } from '../../../../src/lib/square';
 import { sendEmail, orderCustomerEmail, orderBusinessEmail, orderProductionEmail, BUSINESS_EMAIL, PRODUCTION_EMAIL } from '../../../../src/lib/email';
+import { loadOrderImages, orderAttachments, productImageUrl } from '../../../../src/lib/orderImages';
 import { clean, clientIp, isRateLimited, jsonError, readJson, EMAIL_PATTERN } from '../../../../src/lib/forms';
 
 const MAX_ITEMS = 20;
@@ -76,8 +77,9 @@ export async function POST(request) {
 
   // Prices, sizes and fabrics are taken from the Square catalog, never from the browser.
   try {
-    const { objects = [] } = await square.catalog.batchGet({
-      objectIds: [...new Set(orderItems.map((i) => i.variationId))]
+    const { objects = [], relatedObjects = [] } = await square.catalog.batchGet({
+      objectIds: [...new Set(orderItems.map((i) => i.variationId))],
+      includeRelatedObjects: true
     });
     const variations = new Map(objects.filter((o) => o.type === 'ITEM_VARIATION' && !o.isDeleted).map((o) => [o.id, o]));
     for (const item of orderItems) {
@@ -87,6 +89,7 @@ export async function POST(request) {
         return jsonError('One of the items in your cart is no longer available.');
       }
       item.catalogPrice = Number(cents) / 100;
+      item.productImageUrl = productImageUrl(variations.get(item.variationId), relatedObjects);
       // Backing price is decided here from the known colour list, not from anything the browser sent.
       if (item.backingColor) {
         const backing = resolveBacking(item.backingColor);
@@ -235,24 +238,29 @@ export async function POST(request) {
 
     const emailData = { buyer, items: orderItems, totals, orderId: order.id, paymentId: payment.id, receiptUrl: payment.receiptUrl };
     const doonaItems = orderItems.filter((i) => i.isDoona);
+    const images = await loadOrderImages(orderItems);
+    const attachments = orderAttachments(orderItems, images);
     const [customerMail, businessMail, productionMail] = await Promise.all([
       sendEmail({
         to: buyer.email,
         subject: 'Your Cozy Cubs order is confirmed',
         html: orderCustomerEmail(emailData),
+        attachments,
         replyTo: BUSINESS_EMAIL
       }),
       sendEmail({
         to: BUSINESS_EMAIL,
         subject: `New order: ${buyer.name} – $${totals.total.toFixed(2)}`,
         html: orderBusinessEmail(emailData),
+        attachments,
         replyTo: buyer.email
       }),
       doonaItems.length > 0
         ? sendEmail({
           to: PRODUCTION_EMAIL,
-          subject: `Doona cover order ${order.id} – ${doonaItems.length} item${doonaItems.length === 1 ? '' : 's'}`,
-          html: orderProductionEmail({ buyer, items: doonaItems, orderId: order.id }),
+          subject: `Quote request: doona cover printing – ${order.id}`,
+          html: orderProductionEmail({ items: doonaItems, orderId: order.id }),
+          attachments: orderAttachments(doonaItems, images),
           replyTo: BUSINESS_EMAIL
         })
         : { ok: true, skipped: true }
