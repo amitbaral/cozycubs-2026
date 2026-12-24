@@ -258,7 +258,7 @@ export async function POST(request) {
       doonaItems.length > 0
         ? sendEmail({
           to: PRODUCTION_EMAIL,
-          subject: `Quote request: doona cover printing – ${order.id}`,
+          subject: `Mock-up and quote request: doona cover – ${order.id}`,
           html: orderProductionEmail({ items: doonaItems, orderId: order.id }),
           attachments: orderAttachments(doonaItems, images),
           replyTo: BUSINESS_EMAIL

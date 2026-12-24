@@ -140,12 +140,13 @@ export function orderProductionEmail({ items, orderId }) {
   }).join('');
   const body = `
 <p>Hi,</p>
-<p>Please find attached the image${items.length === 1 ? '' : 's'} for a new doona cover order. Could you please <strong>send us a quote</strong> and get it <strong>ready for production</strong>?</p>
+<p>Please find attached the image${items.length === 1 ? '' : 's'} for a new doona cover order. Could you please <strong>create a mock-up</strong> with this design and send it to us <strong>with your quote</strong>?</p>
 ${rows}
 <p style="font-size:13px;color:#6B7590">Our reference: ${escapeHtml(orderId)}</p>
-<p>Just reply to this email with your quote or any questions.</p>
+<p>Once we approve the mock-up and quote, please get it ready for production.</p>
+<p>Just reply to this email with the mock-up, your quote or any questions.</p>
 <p>Thank you,<br>Cozy Cubs Australia</p>`;
-  return layout('Quote request – doona cover', body);
+  return layout('Mock-up and quote request – doona cover', body);
 }
 
 export function simpleEmail(title, paragraphs) {
