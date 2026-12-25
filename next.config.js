@@ -39,8 +39,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Browsers and crawlers request /favicon.ico regardless of the <link rel="icon">; avoid a 404.
-      { source: '/favicon.ico', destination: '/favicon.svg', permanent: true },
+      // /favicon.ico used to redirect permanently to /favicon.svg, so browsers may still ask for the SVG.
+      // Do not point this at /favicon.ico: with that cached redirect it would loop.
+      { source: '/favicon.svg', destination: '/icon.png', permanent: true },
       {
         source: '/policies/privacy-policy',
         destination: '/privacy',

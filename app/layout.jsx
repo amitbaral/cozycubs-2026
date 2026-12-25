@@ -77,10 +77,6 @@ export const metadata = {
     description: 'Shop curated home & kitchen essentials, viral trending finds, personalised gifts, and custom Australian bedding.',
     images: ['/og-image.jpg'],
   },
-  icons: {
-    icon: '/favicon.svg',
-    apple: '/favicon.svg',
-  },
 };
 
 export default function RootLayout({ children }) {
